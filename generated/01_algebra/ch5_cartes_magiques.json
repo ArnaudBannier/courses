@@ -11,7 +11,7 @@
   "content": [
     {
       "kind": "html",
-      "html": "<p>Êtes-vous prêt à entrer dans le monde magique de l'écriture des nombres en base <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>b</mi></mrow><annotation encoding=\"application/x-tex\">b</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6944em;\"></span><span class=\"mord mathnormal\">b</span></span></span></span> ? Le tour de magie, ou devrais-je dire la famille infinie de tours de magie que vous allez découvrir, est simplement spectaculaire. Succès assuré lors du prochain repas de Noël. Dans un premier temps, nous étudions l'une des variantes les plus simples. Vous disposez des quatre cartes ci-dessous.</p>"
+      "html": "<p>Êtes-vous prêt à entrer dans le <span class=\"md-emph\"><strong>monde magique</strong></span> de l'écriture des nombres en base <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>b</mi></mrow><annotation encoding=\"application/x-tex\">b</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6944em;\"></span><span class=\"mord mathnormal\">b</span></span></span></span> ? Le tour de magie, ou devrais-je dire la famille infinie de tours de magie que vous allez découvrir, est simplement spectaculaire. <span class=\"md-emph\"><strong>Succès assuré</strong></span> lors du prochain repas de Noël. Dans un premier temps, nous étudions l'une des variantes les plus simples. Vous disposez des quatre cartes ci-dessous.</p>"
     },
     {
       "kind": "block",
@@ -34,7 +34,7 @@
     },
     {
       "kind": "html",
-      "html": "<p>Vous demandez alors à votre grand-mère de choisir un nombre entre 0 et 15. Vous lui montrez ensuite les cartes une à une et elle doit vous indiquer lesquelles contiennent son nombre. Vous invoquez ensuite des forces supérieures à l'aide de votre formule préférée. « <em>Tabada !</em> ». Vous retrouvez ensuite son nombre et savourez des applaudissements sincères.</p>"
+      "html": "<p>Vous demandez alors à votre grand-mère de choisir un nombre entre 0 et 15. Vous lui montrez ensuite les cartes une à une et elle doit vous indiquer lesquelles contiennent son nombre. Vous invoquez ensuite des forces supérieures à l'aide de votre formule préférée : <span class=\"md-emph\"><strong>« Tabada ! »</strong></span>. Vous retrouvez ensuite son nombre et savourez des applaudissements sincères.</p>"
     },
     {
       "kind": "block",
@@ -549,6 +549,12 @@
     {
       "kind": "html",
       "html": "<p>Pour découvrir une variante de ce tour avec les nombres de Fibonacci et d'autres curiosités mathématiques, rendez-vous sur <a href=\"https://blogdemaths.wordpress.com\" target=\"_blank\" rel=\"noopener noreferrer\">blogdemaths.wordpress.com</a>.</p>"
+    }
+  ],
+  "brief": [
+    {
+      "kind": "html",
+      "html": "<p>Quelques cartes, un nombre deviné, et voilà un tour de magie réussi ! Pas besoin d'une boule de cristal : les décompositions en base <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><mi>b</mi></mrow><annotation encoding=\"application/x-tex\">b</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.6944em;\"></span><span class=\"mord mathnormal\">b</span></span></span></span> vous prêtent leurs pouvoirs.</p>"
     }
   ],
   "tooltipDefs": {},

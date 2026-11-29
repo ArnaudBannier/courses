@@ -518,6 +518,17 @@
             "Arnaud Bannier",
             "Nicolas Bodin"
           ]
+        },
+        {
+          "sourcePath": "01_algebra/ch6_congruences.md",
+          "outputPath": "01_algebra/ch6_congruences.json",
+          "title": "Congruences",
+          "navTitle": "6. Congruences",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
         }
       ],
       "navigation": [
@@ -657,6 +668,20 @@
               ]
             }
           ]
+        },
+        {
+          "kind": "chapter",
+          "chapter": {
+            "sourcePath": "01_algebra/ch6_congruences.md",
+            "outputPath": "01_algebra/ch6_congruences.json",
+            "title": "Congruences",
+            "navTitle": "6. Congruences",
+            "navHidden": false,
+            "authors": [
+              "Arnaud Bannier",
+              "Nicolas Bodin"
+            ]
+          }
         }
       ]
     },

@@ -711,6 +711,23 @@
       "outputPath": "01_algebra/ch5_complements.json",
       "blocks": {}
     },
+    "alg1-congruences": {
+      "outputPath": "01_algebra/ch6_congruences.json",
+      "blocks": {
+        "proposition-congruences": {
+          "num": "2",
+          "label": "Proposition 2",
+          "blockType": "proposition",
+          "kind": "Proposition"
+        },
+        "methode-puissance": {
+          "num": "1",
+          "label": "Method 1",
+          "blockType": "method",
+          "kind": "Method"
+        }
+      }
+    },
     "data-1-installation": {
       "outputPath": "01_ai_data/ch1_installation.json",
       "blocks": {}
