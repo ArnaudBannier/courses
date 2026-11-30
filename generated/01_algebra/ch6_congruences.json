@@ -2944,8 +2944,35 @@
               "titleHtml": "10",
               "content": [
                 {
-                  "kind": "html",
-                  "html": "<p>Nous laissons le soin au lecteur de réaliser ces graphes.</p>"
+                  "kind": "layout",
+                  "layoutType": "steps",
+                  "align": "center",
+                  "items": [
+                    {
+                      "content": [
+                        {
+                          "kind": "html",
+                          "html": "<p>Graphe de divisibilité par 3 :\n<img src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_3_l.svg\" data-theme-image=\"true\" data-light-src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_3_l.svg\" data-dark-src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_3_d.svg\" alt=\"Graphe de divisibilité par 3\" style=\"width: 100%; max-width: 22rem; margin:auto; display: block;\" loading=\"lazy\" /></p>"
+                        }
+                      ]
+                    },
+                    {
+                      "content": [
+                        {
+                          "kind": "html",
+                          "html": "<p>Graphe de divisibilité par 5 :\n<img src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_5_l.svg\" data-theme-image=\"true\" data-light-src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_5_l.svg\" data-dark-src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_5_d.svg\" alt=\"Graphe de divisibilité par 5\" style=\"width: 100%; max-width: 20rem; margin:auto; display: block;\" loading=\"lazy\" /></p>"
+                        }
+                      ]
+                    },
+                    {
+                      "content": [
+                        {
+                          "kind": "html",
+                          "html": "<p>Graphe de divisibilité par 11 :\n<img src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_11_l.svg\" data-theme-image=\"true\" data-light-src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_11_l.svg\" data-dark-src=\"/courses/generated/assets/project/assets/01_algebra/ch6/graphe_div_11_d.svg\" alt=\"Graphe de divisibilité par 11\" style=\"width: 100%; max-width: 20rem; margin:auto; display: block;\" loading=\"lazy\" /></p>"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
