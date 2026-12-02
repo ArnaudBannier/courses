@@ -1,0 +1,506 @@
+{
+  "sourcePath": "01_sns/ch3_projet.md",
+  "title": "Cycle 3 -- application au projet",
+  "navTitle": "Projet",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "html",
+      "html": "<p>Le cycle précédent a permis de transmettre quleques bits entre deux cartes aux rôles distincts.\nNous allons maintenant réunir l'émetteur et le récepteur sur une même carte et regrouper leur fonctionnement dans une bibliothèque réutilisable.</p>\n<p>Chaque carte peut émettre ou recevoir, mais pas les deux en même temps : la communication se fait <strong>à l'alternat</strong>.\nPour tester un échange, deux cartes identiques sont nécessaires ; chacune est équipée à la fois d'une LED infrarouge et d'un photorécepteur.</p>\n<p>Ce cycle reste un premier prototype.\nIl détecte notamment une réception incomplète, mais ne cherche pas encore à garantir l'intégrité de tous les messages ni à implémenter les couches supérieures du modèle OSI.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Préparer le montage",
+      "slug": "préparer-le-montage",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": "<p>Sur chaque Pico, réunissez les montages d'émission et de réception du cycle précédent.\nLa LED infrarouge est commandée par une sortie configurée en PWM matériel.\nLe signal du VS1838B est relié à une autre broche configurée pour détecter les changements d'état.</p>\n<pre class=\"language-mermaid\"><code class=\"language-mermaid code-highlight\"><span class=\"code-line\"><span class=\"token keyword\">flowchart</span> LR\n</span><span class=\"code-line\">    PC<span class=\"token text string\">[PC]</span> <span class=\"token arrow operator\">---</span> TXRX<span class=\"token text string\">[\"Carte Pico Tx/Rx\"]</span>\n</span><span class=\"code-line\">    <span class=\"token keyword\">subgraph</span> NETWORK<span class=\"token text string\">[\"Carte réseau\"]</span>\n</span><span class=\"code-line\">        TXRX <span class=\"token arrow operator\">---</span> EM<span class=\"token text string\">[\"Montage émetteur&#x3C;br/>LED infrarouge\"]</span>\n</span><span class=\"code-line\">        TXRX <span class=\"token arrow operator\">---</span> RE<span class=\"token text string\">[\"Montage récepteur&#x3C;br/>photorécepteur\"]</span>\n</span><span class=\"code-line\">    <span class=\"token keyword\">end</span>\n</span></code></pre>"
+    },
+    {
+      "kind": "block",
+      "blockType": "warning",
+      "displayLabel": "Warning",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "fill"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Vérifiez les broches disponibles, leur affectation et le câblage avant la mise sous tension.\nRespectez l'alimentation, la masse et le brochage du photorécepteur indiqués dans sa documentation.\nVérifiez également le câblage et la résistance de la LED infrarouge.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Réalisez le montage sur une carte et adaptez le code du cycle 2 pour vérifier séparément l'émission et la réception.\nPréparez ensuite une seconde carte identique pour les essais de communication.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Gestion des états",
+      "slug": "gestion-des-états",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": "<p>Avant de programmer, dessinez les états et les transitions de votre système, puis décrivez les actions associées.\nDes énumérations peuront donner un nom aux états ; les informations propres à l'instance sont conservées dans la structure.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "État de la carte",
+      "slug": "état-de-la-carte"
+    },
+    {
+      "kind": "html",
+      "html": "<p>La carte doit au minimum distinguer les situations suivantes :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>en attente</strong> : elle est prête à recevoir ou à accepter une demande d'envoi ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>en émission</strong> : elle envoie une trame et ne traite pas sa propre émission comme une réception ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>en réception</strong> : elle collecte une trame et ne démarre pas d'émission."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Lorsqu'une trame est reçue ou qu'une erreur est détectée, rendez ce résultat disponible au programme principal, puis préparez la carte pour la réception suivante.\nLa remise à zéro des données de réception ne doit pas effacer un résultat avant sa prise en compte.\nSi une demande d'envoi arrive alors que la carte est occupée, refusez-la et indiquez-le au programme principal : ne remplacez pas une trame en cours.\nDe même, n'acceptez pas de nouvel envoi local avant la fin des 10 ms de silence suivant votre dernière salve.</p>\n<p>En émission, ignorez les événements du photorécepteur liés à la propre LED de la carte.\nAvant de revenir à l'attente, terminez la dernière pause, arrêtez la porteuse et éliminez les données de réception devenues obsolètes.\nProtégez les changements de données partagées avec l'interruption.\nIl n'y a pas ici de mécanisme de réservation du canal : les deux cartes ne doivent pas commencer à émettre en même temps.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Dessinez le diagramme des états de la carte et indiquez les événements qui déclenchent chaque transition.\nPrécisez ce qui se passe si une demande d'envoi arrive pendant une réception ou une émission.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Émission",
+      "slug": "émission"
+    },
+    {
+      "kind": "html",
+      "html": "<p>La mise à jour de l'émetteur doit avancer sans bloquer la boucle principale, sauf durant une émission car les durées sont praticulièrement courtes.\nElle peut distinguer l'émission d'une <strong>salve</strong> et la <strong>pause</strong> qui la suit.\nMémorisez notamment le caractère courant, le bit courant et l'instant de début de la phase.\nLe PWM matériel produit la porteuse pendant la salve ; sa commande permet de l'arrêter pendant la pause.</p>\n<p>À chaque mise à jour, vérifiez si la durée de la phase courante est écoulée.\nAprès la pause, passez au bit suivant, puis à l'octet suivant si nécessaire.\nAprès la pause du trente-deuxième bit, indiquez que l'émission est terminée et revenez à l'attente.\nUtilisez <code>micros()</code> pour ces durées courtes et vérifiez expérimentalement leur précision ; un appel de mise à jour trop tardif prolonge la phase en cours.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Dessinez les états de l'émetteur à l'aide d'un diagramme ou d'un tableau de transition.\nVérifiez l'exactitude de votre diagramme en le soumettant à la relecture et l'exécution d'un test par un autre membre de l'équipe.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Réception",
+      "slug": "réception"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Le récepteur doit reconnaître le début et la fin des salves, mesurer leur durée et en déduire les bits.\nLa sortie du VS1838B est active à l'état bas ; ses changements d'état sont détectés par interruption comme au cycle 2.\nUtilisez le seuil déterminé expérimentalement pour distinguer les salves correspondant à <code>0</code> et <code>1</code>.</p>\n<p>La routine d'interruption doit rester courte : elle enregistre les informations nécessaires, sans afficher sur le port série.\nLa boucle ou la fonction de mise à jour exploite ces informations.\nLes données partagées avec l'ISR doivent être déclarées et protégées conformément au cours sur les interruptions ; <code>volatile</code> ne suffit pas à lui seul.\nPrévoyez un stockage de taille fixe capable de conserver les événements en attendant leur traitement et signalez une saturation plutôt que d'écraser des données.</p>\n<p>La réception commence à la première activité détectée en attente.\nAprès <strong>32 bits</strong> reçus, le message est complet : rendez ses quatre octets disponibles.\nSi 10 ms passent sans nouveau changement d'état après le dernier changement détecté et que les 32 bits ne sont pas complets, signalez une erreur de trame incomplète et réinitialisez la réception.\nCe délai ne s'applique pas à une carte simplement en attente d'un premier signal.\nAvant de conclure à une trame incomplète, tenez compte des événements déjà enregistrés par l'ISR mais pas encore traités ; la décision et la réinitialisation ne doivent pas perdre une nouvelle transition survenue entre-temps.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Dessinez les états du récepteur et définissez ce que fait l'ISR ainsi que ce que traite la mise à jour.\nCommencez à identifier les éléments utiles aux récepteur à partir de ce que vous avez pu coder dans les cycles précédents.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Organiser la bibliothèque",
+      "slug": "organiser-la-bibliothèque",
+      "sectionNumber": 3
+    },
+    {
+      "kind": "html",
+      "html": "<p>La bibliothèque doit séparer le programme qui utilise la communication des détails de l'émission et de la réception.\nInspirez-vous du cours sur les structures et du code produit au cycle précédent.\nUne structure peut regrouper les informations nécessaires à une carte : son état, les données en cours de transmission ou de réception, les indices et les instants utiles.</p>\n<p>Prévoyez des fonctions associées à cette structure pour :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "créer et initialiser l'instance, puis configurer le matériel ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "demander l'envoi d'un message ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "mettre à jour régulièrement l'émetteur et le récepteur ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "récupérer un message reçu ou une erreur ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "libérer l'instance lorsqu'elle n'est plus utilisée."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Le programme principal crée l'instance dans <code>setup()</code> et appelle la fonction de mise à jour dans <code>loop()</code>.\nIl gère les échanges avec le port série, sans avoir à produire lui-même les salves infrarouges.\nVérifiez l'allocation avant d'utiliser l'instance et signalez explicitement tout échec.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Créez les fichiers d'en-tête et d'implémentation de votre bibliothèque en définissant les structures et les prototypes des fonctions nécessaires.\nIntégrez la bibliothèque sur la LED dont vous avez modifié le code pour l'adapter à la programmation orientée objet.\nVous pouvez choisir de créer une bibliothèque pour l'émission, l'autre pour la réception, mais rien n'est figé à ce niveau.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Définir la trame",
+      "slug": "définir-la-trame",
+      "sectionNumber": 4
+    },
+    {
+      "kind": "html",
+      "html": "<p>Une trame standard qui sera échangée contient exactement <strong>quatre octets</strong>, soit <strong>32 bits</strong>.\nPour ce POC, chaque octet représente un caractère ASCII imprimable du message saisi sur le port série.\nLe message à envoyer contient donc exactement quatre caractères ASCII, par exemple <code>TEST</code> ; les caractères accentués ne font pas partie de l'alphabet que nous utiliserons.\nLe caractère de fin de chaîne <code>'\\0'</code> peut être utilisé pour stocker le texte en mémoire, mais ne fait pas partie des quatre octets transmis.</p>\n<p>Les octets sont transmis dans l'ordre des caractères et, pour chaque octet, le bit de poids fort (MSB) est envoyé en premier.\nPar exemple :</p>\n<table>\n<thead>\n<tr>\n<th>Caractère</th>\n<th>Valeur ASCII</th>\n<th>Bits transmis</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>T</code></td>\n<td>84</td>\n<td><code>01010100</code></td>\n</tr>\n<tr>\n<td><code>E</code></td>\n<td>69</td>\n<td><code>01000101</code></td>\n</tr>\n<tr>\n<td><code>S</code></td>\n<td>83</td>\n<td><code>01010011</code></td>\n</tr>\n<tr>\n<td><code>T</code></td>\n<td>84</td>\n<td><code>01010100</code></td>\n</tr>\n</tbody>\n</table>\n<p>Conservez le codage du cycle 2 : un <code>0</code> est une salve à 38 kHz de 600 µs suivie d'une pause de 600 µs ; un <code>1</code> est une salve de 900 µs suivie d'une pause de 900 µs.\nQuel que soit le sens de l'échange, laissez au moins 10 ms sans émission après la dernière salve d'une trame avant de commencer la suivante.\nCe silence permet au récepteur de terminer une éventuelle réception incomplète avant l'arrivée de la suivante.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>À l'aide des masques et des décalages du cours sur le codage des entiers, déterminez les bits à envoyer pour chacun des quatre caractères.\nVérifiez sur papier le résultat pour <code>TEST</code>, puis comparez-le à l'affichage de votre programme.</p><p>En réception, reconstituez chaque octet à partir des huit bits reçus, dans le même ordre.\nPrévoyez un tableau de taille fixe pour les quatre octets et, si vous les affichez comme une chaîne C, une case supplémentaire pour <code>'\\0'</code>.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Relier la bibliothèque au programme principal",
+      "slug": "relier-la-bibliothèque-au-programme-principal",
+      "sectionNumber": 5
+    },
+    {
+      "kind": "html",
+      "html": "<p>Le programme principal lit une ligne depuis le port série et vérifie qu'elle contient exactement quatre caractères ASCII imprimables.\nLes caractères de fin de ligne du terminal ne font pas partie du message.\nUne entrée trop courte, trop longue ou contenant un caractère non accepté doit produire un message d'erreur, sans lancer d'émission.\nNe dépassez pas la capacité des tableaux, y compris lors de la lecture d'une ligne trop longue.</p>\n<p>Lorsqu'une trame complète est reçue, affichez ses quatre caractères sur le port série.\nAffichez également les erreurs de réception et les refus d'envoi.\nLa lecture du port série ne doit pas bloquer les mises à jour nécessaires à la communication.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Branchez les deux cartes à leur moniteur série.\nDepuis la première, envoyez <code>TEST</code> et vérifiez l'affichage sur la seconde.\nUne fois l'échange terminé, envoyez un autre message de quatre caractères dans le sens inverse.\nVérifiez que chaque carte utilise le même programme et la même bibliothèque.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Vérifications",
+      "slug": "vérifications",
+      "sectionNumber": 6
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Codage :</strong> vérifier les 32 bits de <code>TEST</code>, puis utiliser un message contenant des caractères différents, par exemple <code>A0!?</code>."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Alternat :</strong> vérifier l'échange dans les deux sens, sans réception de la propre émission de chaque carte."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Entrée série :</strong> essayer trois caractères, cinq caractères et un caractère accentué ; vérifier le refus explicite et l'absence d'émission."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Trame incomplète :</strong> interrompre volontairement une émission avant 32 bits ; vérifier l'erreur après 10 ms sans activité, puis la réception correcte d'une nouvelle trame."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Carte occupée :</strong> demander un envoi pendant une réception ou une émission ; vérifier le refus sans altérer la trame en cours."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Réutilisation :</strong> vérifier qu'une application peut utiliser la bibliothèque sans connaître les détails du PWM ou des interruptions."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "warning",
+      "displayLabel": "Warning",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "fill"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Une trame de 32 bits n'est pas nécessairement correcte : une salve peut être mal interprétée ou perdue sans que le récepteur puisse toujours le détecter.\nLe délai de 10 ms détecte une interruption de la réception, mais ne constitue pas un contrôle d'intégrité.\nSans délimiteur de début, un bruit ou la perte de premiers bits peut aussi désynchroniser la réception.\nLa gestion des collisions, les contrôles d'intégrité et les retransmissions ne sont pas demandés pour ce POC.</p>"
+        }
+      ]
+    }
+  ],
+  "tooltipDefs": {},
+  "toc": [
+    {
+      "depth": 1,
+      "text": "Préparer le montage",
+      "id": "préparer-le-montage",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 1,
+      "text": "Gestion des états",
+      "id": "gestion-des-états",
+      "sectionNumber": 2
+    },
+    {
+      "depth": 2,
+      "text": "État de la carte",
+      "id": "état-de-la-carte"
+    },
+    {
+      "depth": 2,
+      "text": "Émission",
+      "id": "émission"
+    },
+    {
+      "depth": 2,
+      "text": "Réception",
+      "id": "réception"
+    },
+    {
+      "depth": 1,
+      "text": "Organiser la bibliothèque",
+      "id": "organiser-la-bibliothèque",
+      "sectionNumber": 3
+    },
+    {
+      "depth": 1,
+      "text": "Définir la trame",
+      "id": "définir-la-trame",
+      "sectionNumber": 4
+    },
+    {
+      "depth": 1,
+      "text": "Relier la bibliothèque au programme principal",
+      "id": "relier-la-bibliothèque-au-programme-principal",
+      "sectionNumber": 5
+    },
+    {
+      "depth": 1,
+      "text": "Vérifications",
+      "id": "vérifications",
+      "sectionNumber": 6
+    }
+  ],
+  "figureModules": []
+}

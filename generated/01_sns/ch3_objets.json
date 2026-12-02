@@ -1,0 +1,335 @@
+{
+  "sourcePath": "01_sns/ch3_objets.md",
+  "title": "Structures et objets en C",
+  "navTitle": "Structures et objets",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "html",
+      "html": "<p>Un programme peut avoir besoin de manipuler plusieurs exemplaires d'un même élément, chacun avec ses propres données.\nL'exemple typique est celui de la LED.\nIl est possible d'avoir plusieurs LED, chacune ayant sa logique propre (allumée, en train de clignoter...).\nNous allons voir comment nommer des valeurs constantes, regrouper des données et définir des fonctions pour les manipuler.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Énumérations",
+      "slug": "énumérations",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": "<p>Une <strong>énumération</strong>, déclarée avec <code>enum</code>, regroupe des constantes entières nommées.\nElle est utile lorsqu'une donnée peut prendre une valeur parmi plusieurs choix connus.\nLes noms rendent le code plus explicite que des nombres utilisés seuls.</p>\n<p>Par défaut, la première constante vaut <code>0</code> et les suivantes augmentent de <code>1</code>.\nLe mot-clé <code>typedef</code> permet de donner un nom au type de l'énumération et de déclarer des variables avec ce type.\nUne énumération exprime les valeurs attendues, mais il reste nécessaire de vérifier les valeurs provenant de l'extérieur avant de les utiliser.</p>\n<p>L'utilisation générale est la suivante :</p>\n<pre class=\"language-c\"><code class=\"language-c code-highlight\"><span class=\"code-line\"><span class=\"token comment\">/// @brief Définition d'une enumeration (dans un .h)</span>\n</span><span class=\"code-line\"><span class=\"token keyword\">typedef</span> <span class=\"token keyword\">enum</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">{</span>\n</span><span class=\"code-line\">    FIRST_VALUE<span class=\"token punctuation\">,</span>   <span class=\"token comment\">// constante qui vaut 0</span>\n</span><span class=\"code-line\">    SECOND_VALUE<span class=\"token punctuation\">,</span>  <span class=\"token comment\">// constante qui vaut 1</span>\n</span><span class=\"code-line\">    THIRD_VALUE    <span class=\"token comment\">// constante qui vaut 2</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">}</span> EnumName<span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">\n</span><span class=\"code-line\"><span class=\"token comment\">/// @brief Déclaration d'une variable de type enum (dans les .c)</span>\n</span><span class=\"code-line\">EnumName var <span class=\"token operator\">=</span> FIRST_VALUE<span class=\"token punctuation\">;</span>\n</span></code></pre>\n<p>La partie haute du code permet de définir l'énumération.\nElle trouve sa place dans un fichier <code>.h</code> et permet de prévenir le compilateur de la présence de nouvelle constante.\nLa dernière ligne permet d'utiliser une variable en lui affectant une valeur provenant de l'énumération, et est donc utilisée dans un <code>.c</code>.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Structures et instances",
+      "slug": "structures-et-instances",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": "<p>Une <strong>structure</strong> rassemble sous un même nom plusieurs variables, appelées <strong>champs</strong> ou <strong>membres</strong>.\nCes variables peuvent avoir des types différents, y compris une énumération.\nLa déclaration de la structure décrit les données, mais ne crée pas encore de variable.\nLe mot clé <code>typedef</code> permet de simplifier la déclaration de variables de type structuré.</p>\n<p>Chaque variable de ce type est une <strong>instance</strong> distincte : elle possède ses propres membres.\nC'est à dire que toute nouvelle variable de type structuré possède ses propres champs.\nL'opérateur <code>.</code> permet d'accéder à un membre d'une variable.\nSi l'on dispose d'un pointeur vers la structure, on utilise l'opérateur <code>-></code> : <code>pointer->member</code> est équivalent à <code>(*pointer).member</code>.</p>\n<p>En reprenant l'énumération précédente, on peut par exemple déclarer une structure et deux instances, dont une est une énumération :</p>\n<pre class=\"language-c\"><code class=\"language-c code-highlight\"><span class=\"code-line\"><span class=\"token comment\">/// @brief Données d'un élément.</span>\n</span><span class=\"code-line\"><span class=\"token keyword\">typedef</span> <span class=\"token keyword\">struct</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">{</span>\n</span><span class=\"code-line\">    <span class=\"token comment\">/// @brief Une variable de type enum.</span>\n</span><span class=\"code-line\">    EnumName var<span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">    <span class=\"token comment\">/// @brief Une variable entière.</span>\n</span><span class=\"code-line\">    <span class=\"token keyword\">int</span> value<span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">}</span> Example<span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">\n</span><span class=\"code-line\">Example first <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span>FIRST_VALUE<span class=\"token punctuation\">,</span> <span class=\"token number\">0</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">Example second <span class=\"token operator\">=</span> <span class=\"token punctuation\">{</span>THIRD_VALUE<span class=\"token punctuation\">,</span> <span class=\"token number\">37</span><span class=\"token punctuation\">}</span><span class=\"token punctuation\">;</span>\n</span></code></pre>\n<p>Dans une fonction, les membres peuvent ensuite être consultés et modifiés directement ou à l'aide d'un pointeur :</p>\n<pre class=\"language-c\"><code class=\"language-c code-highlight\"><span class=\"code-line\">first<span class=\"token punctuation\">.</span>value <span class=\"token operator\">=</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">Example<span class=\"token operator\">*</span> pointer <span class=\"token operator\">=</span> <span class=\"token operator\">&#x26;</span>second<span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">pointer<span class=\"token operator\">-></span>value <span class=\"token operator\">=</span> <span class=\"token number\">4</span><span class=\"token punctuation\">;</span>\n</span></code></pre>\n<p>Le changement de <code>second.count</code> ne modifie pas <code>first.count</code>.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Allocation et durée de vie",
+      "slug": "allocation-et-durée-de-vie",
+      "sectionNumber": 3
+    },
+    {
+      "kind": "html",
+      "html": "<p>Une variable locale existe jusqu'à la fin du bloc dans lequel elle est déclarée.\nPour obtenir une instance qui reste disponible après le retour d'une fonction de création, on peut réserver de la mémoire dynamiquement.\nActuellement, ce procédé passe par des variables globales, ce qui trouve rapidement sa limite au niveau organisation de code.</p>\n<p>La fonction <code>calloc</code>, déclarée dans <code>&#x3C;stdlib.h></code>, reçoit le nombre d'éléments à réserver et la taille de chaque élément.\nL'opérateur <code>sizeof</code> donne la taille d'un type en octets.\n<code>calloc</code> initialise les octets réservés à zéro et retourne l'adresse de la mémoire obtenue ; si l'allocation échoue, elle retourne <code>NULL</code>.\nC'est à partir de cette adresse que toute les autres opérations sont effectuées.\nIl faut ensuite initialiser explicitement les membres avec les valeurs souhaitées.</p>\n<p>La fonction suivante alloue une instance de <code>Example</code> et retourne son adresse.\nL'appel à la fonction <code>assert()</code> (disponible avec <code>assert.h</code>) permet de vérifier que l'allocation a été correctement effectuée.\nEn cas d'erreur, un signal de terminaison de programme est envoyé et le programme se termine brutalement.</p>\n<pre class=\"language-c\"><code class=\"language-c code-highlight\"><span class=\"code-line\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&#x3C;stdlib.h></span></span>\n</span><span class=\"code-line\"><span class=\"token macro property\"><span class=\"token directive-hash\">#</span><span class=\"token directive keyword\">include</span> <span class=\"token string\">&#x3C;assert.h></span></span>\n</span><span class=\"code-line\">\n</span><span class=\"code-line\"><span class=\"token comment\">/// @brief Crée et initialise un élément.</span>\n</span><span class=\"code-line\"><span class=\"token comment\">/// @return Pointeur vers l'élément créé, ou NULL en cas d'échec.</span>\n</span><span class=\"code-line\">Example<span class=\"token operator\">*</span> <span class=\"token function\">Example_create</span><span class=\"token punctuation\">(</span><span class=\"token keyword\">void</span><span class=\"token punctuation\">)</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">{</span>\n</span><span class=\"code-line\">    Example<span class=\"token operator\">*</span> instance <span class=\"token operator\">=</span> <span class=\"token punctuation\">(</span>Example<span class=\"token operator\">*</span><span class=\"token punctuation\">)</span><span class=\"token function\">calloc</span><span class=\"token punctuation\">(</span><span class=\"token number\">1</span><span class=\"token punctuation\">,</span> <span class=\"token keyword\">sizeof</span><span class=\"token punctuation\">(</span>Example<span class=\"token punctuation\">)</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">    <span class=\"token function\">assert</span><span class=\"token punctuation\">(</span>instance<span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">\n</span><span class=\"code-line\">    instance<span class=\"token operator\">-></span>var <span class=\"token operator\">=</span> FIRST_VALUE<span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">    instance<span class=\"token operator\">-></span>count <span class=\"token operator\">=</span> <span class=\"token number\">0</span><span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\">    <span class=\"token keyword\">return</span> instance<span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">}</span>\n</span></code></pre>\n<p>La réservation de l'espace mémoire se fait avec <code>calloc()</code>.\nLe <code>1</code> demande un seul élément et <code>sizeof(Example)</code> indique sa taille.\nLa conversion <code>(Example*)</code> est nécessaire dans un sketch Arduino ; elle ne l'est pas en C.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "warning",
+      "displayLabel": "Warning",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "fill"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Vérifiez toujours le résultat de l'allocation avant d'accéder aux membres de l'instance.\nUn pointeur égal à <code>NULL</code> désigne une instance non utilisable.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Quand l'instance n'est plus nécessaire, on rend sa mémoire avec <code>free</code>.\nAprès sa libération, l'ancienne adresse ne doit plus être utilisée : il ne faut ni accéder à l'instance ni la libérer une seconde fois.\nMettre le pointeur à <code>NULL</code> aide à ne pas le réutiliser par erreur, mais ne modifie pas les éventuelles copies de ce pointeur.\nSi l'instance doit vivre pendant toute l'exécution du programme, elle peut être conservée jusqu'à l'arrêt de la carte.</p>\n<p>Sur un microcontrôleur, la mémoire est limitée.\nIl faut donc prévoir les échecs d'allocation et éviter de créer et détruire continuellement des instances sans nécessité.\nDans le cadre de nos projets en Arduino, la libération mémoire sera très rarement utilisée.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Fonctions associées à une structure",
+      "slug": "fonctions-associées-à-une-structure",
+      "sectionNumber": 4
+    },
+    {
+      "kind": "html",
+      "html": "<p>On peut regrouper les fonctions qui manipulent une structure : par exemple, une fonction de création, des fonctions de modification ou de lecture et une fonction de destruction.\nUne fonction de création peut réserver la mémoire, initialiser les membres et retourner un pointeur vers l'instance.\nLes fonctions qui utilisent l'instance reçoivent ce pointeur en paramètre.\nUne fonction de destruction libère la mémoire lorsque l'instance n'est plus nécessaire.</p>\n<p>Cette organisation s'inspire de la programmation orientée objet.\nCependant, en C, les « méthodes » présentées ici sont de simples fonctions : il ne s'agit pas de classes ou de méthodes C++.\nPar convention, le nom de ces fonctions commence par celui du type, suivi d'un underscore.</p>\n<p>Une fonction de modification peut ainsi recevoir un pointeur vers l'instance à modifier :</p>\n<pre class=\"language-c\"><code class=\"language-c code-highlight\"><span class=\"code-line\"><span class=\"token comment\">/// @brief Modifie le nombre associé à un élément.</span>\n</span><span class=\"code-line\"><span class=\"token comment\">/// @param self Pointeur valide vers l'élément à modifier.</span>\n</span><span class=\"code-line\"><span class=\"token comment\">/// @param count Nouvelle valeur du nombre.</span>\n</span><span class=\"code-line\"><span class=\"token keyword\">void</span> <span class=\"token function\">Example_setCount</span><span class=\"token punctuation\">(</span>Example<span class=\"token operator\">*</span> self<span class=\"token punctuation\">,</span> <span class=\"token keyword\">int</span> value<span class=\"token punctuation\">)</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">{</span>\n</span><span class=\"code-line\">    self<span class=\"token operator\">-></span>count <span class=\"token operator\">=</span> value<span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">}</span>\n</span></code></pre>\n<p>On l'appelle en lui passant l'adresse de l'instance :</p>\n<pre class=\"language-c\"><code class=\"language-c code-highlight\"><span class=\"code-line\">Example<span class=\"token operator\">*</span> element <span class=\"token operator\">=</span> <span class=\"token function\">Example_create</span><span class=\"token punctuation\">(</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span>\n</span><span class=\"code-line\"><span class=\"token function\">Example_setCount</span><span class=\"token punctuation\">(</span>element<span class=\"token punctuation\">,</span> <span class=\"token number\">5</span><span class=\"token punctuation\">)</span><span class=\"token punctuation\">;</span>\n</span></code></pre>\n<p>Après cet appel, <code>element.count</code> vaut <code>5</code>.\nLe pointeur reçu par la fonction désigne l'instance de l'appelant : ce n'est pas une copie de la structure.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Application : un feu tricolore",
+      "slug": "application--un-feu-tricolore",
+      "sectionNumber": 5
+    },
+    {
+      "kind": "html",
+      "html": "<p>On souhaite représenter un feu qui puisse être rouge, vert ou orange.\nPour chaque feu, il faut mémoriser sa couleur courante et la changer à la suivante toutes les deux secondes.\nNous allons construire l'objet et ses données ; le cours suivant expliquera comment faire évoluer automatiquement le feu au fil du temps en fonction d'évènements.</p>\n<p>Ce sera l'occasion de créer un code propre, respectant les conventions et parfaitement indenté et documenté.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Définir les données",
+      "slug": "définir-les-données"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Nous utiliserons deux feux tricolores.\nIl faut dans un premier temps définir les différents états de feux à l'aide d'une énumération.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Créez un nouveau sketch Arduino composé d'un programme principal <code>example_traffic_light.ino</code> et de deux fichiers de bibliothèque <code>TrafficLight.cpp</code> et <code>TrafficLight.h</code> qui permettront de gérer votre objet de type feu.\nAjoutez-les en dans un nouveau projet à votre GitLab.</p><p>Débutez votre fichier <code>.h</code> par l'instruction <code>#pragma once</code> pour éviter les erreurs d'include et n'oubliez par les <code>#include \"...\"</code> dans le fichier <code>.c</code> associé.\nDéfinissez un énumération dans le <code>.h</code> donnant trois noms pour les couleurs de feu, en respectant les conventions vues précédemment.\nAjoutez la définition d'une strucutre <code>TrafficLightState</code> comprenant l'état courant du feu et un entier long donnant l'instant de dernier changement d'état.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Définir l'interface",
+      "slug": "définir-linterface"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Pour créer, détruire et mettre à jour un feu, nous allons définir trois fonctions :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>TrafficLight_create()</code> réserve et initialise un feu ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>TrafficLight_update()</code> pour mettre à jour le feu passé en paramètres feu ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>TrafficLight_destroy()</code> libère un feu donné en paramètres."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>La fonction de création retourne un pointeur ; la fonction de mise à jour et celle de destruction reçoit le pointeur de l'instance à libérer.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Ajoutez les prototypes correctement documentés en Doxygen à votre header.\nDans le fichier source, déclarez les fonctions et donnez-leur un comportement adéquat.\nLa fonction update doit faire changer l'état du feu toutes les deux secondes, tout en affichant un message sur le port série.\nPour le moment, on n'utilise pas de LED.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Utiliser un objet dans un sketch",
+      "slug": "utiliser-un-objet-dans-un-sketch"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Dans le fichier principal du sketch , la fonction <code>setup()</code> permettra de réaliser l'allocation de votre feu tricolore.\nLe problème est que l'adresse doit être conservée en permanance, en particulier entre le <code>setup()</code> et la <code>loop()</code>.\nDeux variables globales de type pointeur sur structure doivent donc être déclarées au début du fichier principal.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Créez vos instance de feux dans le <code>setup()</code> et changez leur état à l'aide d'un appel à la fonction <code>update()</code> dans la <code>loop()</code>.\nVous pouvez maintenant ajouter trois LED à votre montage les faire changer de valeur à volonté à l'aide de vos fonctions.\nLe chapitre suivant va nous permettre de mieux définir la fonction <code>update()</code> à l'aide d'une bonne gestion par états.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "warning",
+      "titleHtml": "À retenir",
+      "displayLabel": "Warning",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "fill"
+      },
+      "content": [
+        {
+          "kind": "unordered-list",
+          "content": [
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Une structure regroupe les données d'une instance ; plusieurs instances peuvent évoluer indépendamment."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Une fonction qui reçoit un pointeur peut modifier l'instance correspondante."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Vérifiez le résultat de <code>calloc</code> avant d'utiliser l'objet."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Chaque allocation doit être libérée lorsqu'elle n'est plus nécessaire ; après destruction, l'objet ne doit plus être utilisé."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Cette organisation utilise des fonctions et des structures : ce ne sont pas encore des classes ou des méthodes C++."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tooltipDefs": {},
+  "toc": [
+    {
+      "depth": 1,
+      "text": "Énumérations",
+      "id": "énumérations",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 1,
+      "text": "Structures et instances",
+      "id": "structures-et-instances",
+      "sectionNumber": 2
+    },
+    {
+      "depth": 1,
+      "text": "Allocation et durée de vie",
+      "id": "allocation-et-durée-de-vie",
+      "sectionNumber": 3
+    },
+    {
+      "depth": 1,
+      "text": "Fonctions associées à une structure",
+      "id": "fonctions-associées-à-une-structure",
+      "sectionNumber": 4
+    },
+    {
+      "depth": 1,
+      "text": "Application : un feu tricolore",
+      "id": "application--un-feu-tricolore",
+      "sectionNumber": 5
+    },
+    {
+      "depth": 2,
+      "text": "Définir les données",
+      "id": "définir-les-données"
+    },
+    {
+      "depth": 2,
+      "text": "Définir l'interface",
+      "id": "définir-linterface"
+    },
+    {
+      "depth": 2,
+      "text": "Utiliser un objet dans un sketch",
+      "id": "utiliser-un-objet-dans-un-sketch"
+    }
+  ],
+  "figureModules": []
+}

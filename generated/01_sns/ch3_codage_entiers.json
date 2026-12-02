@@ -1,0 +1,76 @@
+{
+  "sourcePath": "01_sns/ch3_codage_entiers.md",
+  "title": "Codage des entiers",
+  "navTitle": "Codage entiers",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "html",
+      "html": "<p>Un ordinateur ne manipule pas directement les nombres en base 10.\nLes informations sont stockées sous la forme de bits, qui peuvent chacun prendre la valeur <code>0</code> ou <code>1</code>.\nPour représenter un entier, il faut savoir le convertir en une suite de bits et retrouver sa valeur à partir de cette suite.\nRappelons que tout caractère s'écrit en réalité comme un entier sur 8 bits donnant la valeur de son code ASCII.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Écrire un entier en binaire",
+      "slug": "écrire-un-entier-en-binaire",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": "<p>En base 10, la position d'un chiffre correspond à une puissance de 10.\nPar exemple :</p>\n<pre class=\"language-text\"><code class=\"language-text code-highlight\"><span class=\"code-line\">  472 = 4 x 100 + 7 x 10  + 2 x 1\n</span><span class=\"code-line\">      = 4 x 10² + 7 x 10¹ + 2 x 10⁰\n</span></code></pre>\n<p>En base 2, chaque position correspond à une puissance de 2 et les chiffres possibles sont uniquement <code>0</code> et <code>1</code>.\nLa position la plus à droite correspond à la valeur <span class=\"katex\"><span class=\"katex-mathml\"><math xmlns=\"http://www.w3.org/1998/Math/MathML\"><semantics><mrow><msup><mn>2</mn><mn>0</mn></msup></mrow><annotation encoding=\"application/x-tex\">2^0</annotation></semantics></math></span><span class=\"katex-html\" aria-hidden=\"true\"><span class=\"base\"><span class=\"strut\" style=\"height:0.8141em;\"></span><span class=\"mord\"><span class=\"mord\">2</span><span class=\"msupsub\"><span class=\"vlist-t\"><span class=\"vlist-r\"><span class=\"vlist\" style=\"height:0.8141em;\"><span style=\"top:-3.063em;margin-right:0.05em;\"><span class=\"pstrut\" style=\"height:2.7em;\"></span><span class=\"sizing reset-size6 size3 mtight\"><span class=\"mord mtight\">0</span></span></span></span></span></span></span></span></span></span></span>.</p>\n<pre class=\"language-text\"><code class=\"language-text code-highlight\"><span class=\"code-line\">  13 = 1 x 2³ + 1 x 2² + 0 x 2¹ + 1 x 2⁰\n</span><span class=\"code-line\">     = 8      + 4      + 0      + 1\n</span><span class=\"code-line\">     = 1101₂\n</span></code></pre>\n<p>Dans une représentation sur 8 bits, on complète avec des zéros à gauche :</p>\n<pre class=\"language-text\"><code class=\"language-text code-highlight\"><span class=\"code-line\">  13 = 00001101₂\n</span></code></pre>\n<p>Le bit le plus à gauche est appelé <strong>MSB</strong> (<em>Most Significant Bit</em>).\nLe bit le plus à droite est appelé <strong>LSB</strong> (<em>Least Significant Bit</em>).</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Écrivez les entiers <code>0</code>, <code>1</code>, <code>2</code>, <code>5</code>, <code>42</code> et <code>255</code> avec exactement 8 bits.\nPour chacune de vos réponses, vérifiez la valeur en additionnant les puissances de 2 correspondant aux bits à <code>1</code>.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Manipuler les bits en C",
+      "slug": "manipuler-les-bits-en-c",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": "<p>Les opérateurs binaires permettent de travailler directement sur la représentation binaire d'un entier.</p>\n<table>\n<thead>\n<tr>\n<th>Opérateur</th>\n<th>Signification</th>\n<th>Exemple</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>&#x26;</code></td>\n<td>ET bit à bit</td>\n<td><code>value &#x26; mask</code></td>\n</tr>\n<tr>\n<td><code>|</code></td>\n<td>OU bit à bit</td>\n<td><code>value | mask</code></td>\n</tr>\n<tr>\n<td><code>&#x3C;&#x3C;</code></td>\n<td>décalage vers la gauche</td>\n<td><code>value &#x3C;&#x3C; 1</code></td>\n</tr>\n<tr>\n<td><code>>></code></td>\n<td>décalage vers la droite</td>\n<td><code>value >> 1</code></td>\n</tr>\n</tbody>\n</table>\n<p>Les opération ET et OU s'effectuent bit à bit.\nEn travaillant sur des valeurs représentées sur 8 bits, ce genre d'opération est donc appliquée sur chacun des 8 bits.\nUn décalage vers la gauche d'une position multiplie un entier par 2 : il ajoute un 0 à droite et supprime le bit le plus à gauche.\nInversement, un décalage vers la droite d'une position divise par 2 en conservant uniquement la partie entière.</p>\n<pre class=\"language-c\"><code class=\"language-c code-highlight\"><span class=\"code-line\"><span class=\"token class-name\">uint8_t</span> value <span class=\"token operator\">=</span> <span class=\"token number\">13</span><span class=\"token punctuation\">;</span>              <span class=\"token comment\">// 00001101</span>\n</span><span class=\"code-line\"><span class=\"token class-name\">uint8_t</span> doubled <span class=\"token operator\">=</span> value <span class=\"token operator\">&#x3C;&#x3C;</span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span>    <span class=\"token comment\">// 00011010, soit 26</span>\n</span><span class=\"code-line\"><span class=\"token class-name\">uint8_t</span> half <span class=\"token operator\">=</span> value <span class=\"token operator\">>></span> <span class=\"token number\">1</span><span class=\"token punctuation\">;</span>       <span class=\"token comment\">// 00000110, soit 6</span>\n</span></code></pre>\n<p>Pour lire un bit particulier, on utilise un <strong>masque</strong>.\nCe dernier correspond à une valeur entière définie de façon binaire afin de placer des <code>1</code> et des <code>0</code> à des positions souhaitées.\nLe masque <code>1 &#x3C;&#x3C; n</code> ne contient qu'un seul bit à <code>1</code> en position <code>n</code>, les autres bitas étant des <code>0</code>.\nIl permet ainsi de connaitre la valeur du bit en position <code>n</code> d'un entier quelconque à l'aide d'un ET binaire.\nL'opération <code>value &#x26; mask</code> vaut zéro si le bit recherché vaut <code>0</code>, et une valeur non nulle s'il vaut <code>1</code>.</p>\n<pre class=\"language-c\"><code class=\"language-c code-highlight\"><span class=\"code-line\"><span class=\"token class-name\">uint8_t</span> value <span class=\"token operator\">=</span> <span class=\"token number\">13</span><span class=\"token punctuation\">;</span>      <span class=\"token comment\">// 00001101</span>\n</span><span class=\"code-line\"><span class=\"token class-name\">uint8_t</span> mask <span class=\"token operator\">=</span> <span class=\"token number\">1</span> <span class=\"token operator\">&#x3C;&#x3C;</span> <span class=\"token number\">2</span><span class=\"token punctuation\">;</span>   <span class=\"token comment\">// 00000100</span>\n</span><span class=\"code-line\">\n</span><span class=\"code-line\"><span class=\"token keyword\">if</span> <span class=\"token punctuation\">(</span><span class=\"token punctuation\">(</span>value <span class=\"token operator\">&#x26;</span> mask<span class=\"token punctuation\">)</span> <span class=\"token operator\">!=</span> <span class=\"token number\">0</span><span class=\"token punctuation\">)</span> <span class=\"token punctuation\">{</span>\n</span><span class=\"code-line\">    <span class=\"token comment\">// Le bit 2 vaut 1.</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">}</span>\n</span></code></pre>\n<p>Les masques nous permettent de lire le bit que l'on veut dans un entier.\nIl est donc possible de lire l'intégralité des bits présents dans un entier en utilisant une boucle.</p>"
+    }
+  ],
+  "tooltipDefs": {},
+  "toc": [
+    {
+      "depth": 1,
+      "text": "Écrire un entier en binaire",
+      "id": "écrire-un-entier-en-binaire",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 1,
+      "text": "Manipuler les bits en C",
+      "id": "manipuler-les-bits-en-c",
+      "sectionNumber": 2
+    }
+  ],
+  "figureModules": []
+}

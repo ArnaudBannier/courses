@@ -1,0 +1,138 @@
+{
+  "sourcePath": "01_sns/ch0_cycle3.md",
+  "title": "Cycle 3 -- POC carte réseau",
+  "navTitle": "Cycle 3",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "html",
+      "html": "<p>Le cycle précédent a permis de transmettre des bits entre deux cartes aux rôles distincts.\nCe cycle réunit l'émetteur et le récepteur sur une même carte Raspberry Pi Pico et transforme le prototype en une bibliothèque réutilisable.\nChaque carte peut émettre ou recevoir à tour de rôle : la communication se fait à l'alternat.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Cahier des charges",
+      "slug": "cahier-des-charges",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": "<p>Réaliser un premier prototype de carte réseau infrarouge capable d'échanger des messages de quatre caractères entre deux cartes identiques.\nChaque carte utilise une LED infrarouge pour émettre et un photorécepteur VS1838B pour recevoir.</p>\n<p>Le message à transmettre est saisi depuis le port série et le message reçu est affiché sur ce même port.\nLa bibliothèque doit permettre de gérer l'émission, la réception et les erreurs de réception incomplète sans exposer les détails matériels au programme principal.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Spécifications",
+      "slug": "spécifications",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Liste des spécifications matérielles",
+      "slug": "liste-des-spécifications-matérielles"
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "deux cartes Raspberry Pi Pico programmées avec Arduino IDE pour les essais de communication ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "sur chaque carte : une LED infrarouge avec son circuit d'émission et un photorécepteur VS1838B avec son circuit de réception ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "un port série pour saisir les messages et afficher les résultats."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Liste des spécifications fonctionnelles",
+      "slug": "liste-des-spécifications-fonctionnelles"
+    },
+    {
+      "kind": "html",
+      "html": "<p><strong>Bibliothèque :</strong> regrouper les fonctions de création et d'initialisation, d'émission, de réception, de mise à jour et de libération dans une bibliothèque réutilisable.\nUtiliser des structures pour les données et des états pour organiser le fonctionnement.\nDocumenter les fonctions publiques en Doxygen et signaler les erreurs, notamment en cas d'échec d'allocation.</p>\n<p><strong>Trame :</strong> transmettre exactement quatre octets, correspondant à quatre caractères ASCII imprimables.\nLes caractères sont envoyés dans l'ordre et les bits de chaque octet du poids fort au poids faible.\nLe caractère de fin de chaîne <code>'\\0'</code> n'est pas transmis.</p>\n<p><strong>Émission :</strong> utiliser un PWM matériel pour produire une porteuse à 38 kHz.\nUn <code>0</code> est représenté par une salve de 600 µs suivie d'une pause de 600 µs ; un <code>1</code>, par une salve de 900 µs suivie d'une pause de 900 µs.\nLaisser au moins 10 ms sans émission après la dernière salve avant de commencer une nouvelle trame.</p>\n<p><strong>Réception :</strong> détecter les changements d'état du photorécepteur par interruption et décoder les 32 bits reçus.\nUtiliser un stockage de taille fixe et signaler sa saturation.\nAprès 10 ms sans nouvelle activité suivant le dernier changement d'état, signaler une trame incomplète si les 32 bits n'ont pas été reçus, puis préparer la réception suivante.</p>\n<p><strong>Alternat :</strong> distinguer les états d'attente, d'émission et de réception.\nNe pas considérer sa propre émission comme un message reçu.\nRefuser et signaler une demande d'envoi lorsque la carte est occupée ou que le délai de silence après sa dernière salve n'est pas écoulé.\nOn supposera que les deux cartes n'émettent pas simultanément, sans moyen de le vérifier.</p>\n<p><strong>Port série :</strong> accepter uniquement une ligne contenant exactement quatre caractères ASCII imprimables, sans compter les caractères de fin de ligne.\nSignaler les entrées invalides sans émettre.\nAfficher les messages reçus, les erreurs de réception et les refus d'envoi ; la lecture série ne doit pas bloquer les mises à jour nécessaires.</p>\n<p>Ce prototype ne demande pas de contrôle d'intégrité, de retransmission ni de gestion des collisions.\nUne trame complète n'est donc pas nécessairement exempte d'erreurs.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Validation",
+      "slug": "validation",
+      "sectionNumber": 3
+    },
+    {
+      "kind": "html",
+      "html": "<p><strong>Émission et codage :</strong> vérifier à l'oscilloscope la porteuse, les durées des salves et des pauses.\nVérifier l'ordre des 32 bits pour un message choisi, par exemple <code>TEST</code>.</p>\n<p><strong>Communication :</strong> transmettre un message de quatre caractères choisi par l'évaluateur d'une carte à l'autre, puis effectuer un échange dans l'autre sens.\nVérifier que le message reçu est identique au message envoyé et que chaque carte utilise la même bibliothèque.</p>\n<p><strong>Entrées invalides et carte occupée :</strong> essayer des messages trop courts ou trop longs et un caractère non accepté.\nDemander un envoi pendant une émission ou une réception et vérifier que le refus est signalé sans altérer la trame en cours.</p>\n<p><strong>Réception incomplète :</strong> interrompre une trame avant la réception des 32 bits.\nVérifier que l'erreur est signalée après 10 ms sans activité et qu'une nouvelle trame complète peut ensuite être reçue.</p>\n<p>Le cahier des charges est validé si les deux cartes échangent correctement des messages de quatre caractères dans les deux sens, si les entrées et transmissions incomplètes sont signalées et si la bibliothèque est réutilisable.</p>"
+    }
+  ],
+  "tooltipDefs": {},
+  "toc": [
+    {
+      "depth": 1,
+      "text": "Cahier des charges",
+      "id": "cahier-des-charges",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 1,
+      "text": "Spécifications",
+      "id": "spécifications",
+      "sectionNumber": 2
+    },
+    {
+      "depth": 2,
+      "text": "Liste des spécifications matérielles",
+      "id": "liste-des-spécifications-matérielles"
+    },
+    {
+      "depth": 2,
+      "text": "Liste des spécifications fonctionnelles",
+      "id": "liste-des-spécifications-fonctionnelles"
+    },
+    {
+      "depth": 1,
+      "text": "Validation",
+      "id": "validation",
+      "sectionNumber": 3
+    }
+  ],
+  "figureModules": []
+}

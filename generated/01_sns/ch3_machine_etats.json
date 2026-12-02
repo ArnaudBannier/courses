@@ -1,0 +1,231 @@
+{
+  "sourcePath": "01_sns/ch3_machine_etats.md",
+  "title": "Machine à états",
+  "navTitle": "Machine à états",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "html",
+      "html": "<p>Un programme doit souvent réagir différemment à une même situation selon ce qu'il est en train de faire.\nPar exemple, pour un feu tricolore, la fin d'une temporisation ne provoque pas toujours le même changement : après le vert, le feu passe à l'orange, tandis qu'après l'orange, il passe au rouge.</p>\n<p>Une <strong>machine à états</strong> permet de décrire ce type de comportement.\nElle décompose le fonctionnement d'un système en situations appelées <em>états</em> et précise les conditions qui permettent de passer de l'une à l'autre.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "États et transitions",
+      "slug": "états-et-transitions",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": "<p>Une machine à états est constituée notamment des éléments suivants :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "un <strong>état</strong> décrit une situation dans laquelle se trouve le système ; à un instant donné, la machine possède un état courant ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "un <strong>événement</strong> ou une <strong>condition</strong> peut déclencher un changement d'état ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "une <strong>transition</strong> est le passage d'un état à un autre lorsque la condition correspondante est remplie ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "une <strong>action</strong> est une opération réalisée par le programme, par exemple lors d'un changement d'état ou pendant un état."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Il faut également choisir un <strong>état initial</strong>, c'est-à-dire l'état dans lequel se trouve la machine au démarrage.\nTant qu'aucune condition de transition n'est remplie, la machine reste dans son état courant.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Exemple : un feu tricolore",
+      "slug": "exemple--un-feu-tricolore",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": "<p>On souhaite réaliser un feu qui reste vert pendant 5 secondes, orange pendant 2 secondes, puis rouge pendant 5 secondes, avant de recommencer.\nOn choisit de démarrer au rouge.</p>\n<p>Le fonctionnement peut être représenté par un diagramme :</p>\n<pre class=\"language-mermaid\"><code class=\"language-mermaid code-highlight\"><span class=\"code-line\"><span class=\"token keyword\">flowchart</span> LR\n</span><span class=\"code-line\">    debut<span class=\"token text string\">((Début))</span> <span class=\"token arrow operator\">--></span> rouge<span class=\"token text string\">[\"Rouge\"]</span>\n</span><span class=\"code-line\">    rouge <span class=\"token arrow operator\">--></span><span class=\"token label property\">|après 5 s|</span> vert<span class=\"token text string\">[\"Vert\"]</span>\n</span><span class=\"code-line\">    vert <span class=\"token arrow operator\">--></span><span class=\"token label property\">|après 5 s|</span> orange<span class=\"token text string\">[\"Orange\"]</span>\n</span><span class=\"code-line\">    orange <span class=\"token arrow operator\">--></span><span class=\"token label property\">|après 2 s|</span> rouge\n</span></code></pre>\n<p>Les cases représentent les états et les flèches représentent les transitions.\nChaque flèche indique la condition qui permet de la suivre.\nÀ chaque changement d'état, le programme mémorise le nouvel état et l'instant de la transition.</p>\n<p>On peut aussi résumer le fonctionnement dans un tableau :</p>\n<table>\n<thead>\n<tr>\n<th>État courant</th>\n<th>Condition</th>\n<th>État suivant</th>\n<th>Action</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Rouge</td>\n<td>5 secondes écoulées</td>\n<td>Vert</td>\n<td>Enregistrer l'instant de la transition</td>\n</tr>\n<tr>\n<td>Vert</td>\n<td>5 secondes écoulées</td>\n<td>Orange</td>\n<td>Enregistrer l'instant de la transition</td>\n</tr>\n<tr>\n<td>Orange</td>\n<td>2 secondes écoulées</td>\n<td>Rouge</td>\n<td>Enregistrer l'instant de la transition</td>\n</tr>\n</tbody>\n</table>\n<p>Au démarrage, la fonction de création initialise l'état au rouge et enregistre l'instant correspondant.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>À partir du diagramme, indiquez la succession des états du feu pendant les 15 premières secondes.\nQuelle lumière est allumée après 6 secondes ? Après 13 secondes ?\nAjoutez à votre projet sur le feu un diagramme Mermaid tel sue présenté ci-dessus accompagné de son tableau dans un <code>README.md</code>.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Traduction en programme",
+      "slug": "traduction-en-programme",
+      "sectionNumber": 3
+    },
+    {
+      "kind": "html",
+      "html": "<p>Dans le cours sur les structures, nous avons créé un objet <code>TrafficLight</code> avec des fonctions de création, mise à jour et destruction de l'instance.\nIl est donc temps d'améliorer la mise à jour du feu en définissant parfaitement ses états et transitions.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Modifez la fonction <code>update()</code> précédemment codée pour intégrer cette gestion par états sur les deux feux.\nFaite démarer un feu 10s après l'allumage de la carte, l'autre après 15s.\nObservez que les deux feux réagissent de façon indépendante.\nVous pouvez ajouter un ID dans la structure de vos feux pour améliorer l'affichage à l'utilisateur.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "warning",
+      "titleHtml": "À retenir",
+      "displayLabel": "Warning",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "fill"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Avant de programmer, il est utile de :</p>"
+        },
+        {
+          "kind": "unordered-list",
+          "content": [
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "identifier les situations distinctes du système et choisir l'état initial ;"
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "déterminer les événements ou conditions qui provoquent un changement ;"
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "dessiner les transitions et préciser les actions à effectuer ;"
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "vérifier ce qui se passe si aucune condition de transition n'est remplie ;"
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "traduire le diagramme en code et tester les différentes transitions."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "html",
+          "html": "<p>Lorsque plusieurs parties d'un système évoluent indépendamment, chacune peut avoir sa propre machine à états.\nIl faut alors préciser comment elles interagissent et quelles situations sont autorisées.</p>"
+        }
+      ]
+    }
+  ],
+  "tooltipDefs": {},
+  "toc": [
+    {
+      "depth": 1,
+      "text": "États et transitions",
+      "id": "états-et-transitions",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 1,
+      "text": "Exemple : un feu tricolore",
+      "id": "exemple--un-feu-tricolore",
+      "sectionNumber": 2
+    },
+    {
+      "depth": 1,
+      "text": "Traduction en programme",
+      "id": "traduction-en-programme",
+      "sectionNumber": 3
+    }
+  ],
+  "figureModules": []
+}

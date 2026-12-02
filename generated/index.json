@@ -1077,6 +1077,17 @@
           ]
         },
         {
+          "sourcePath": "01_sns/ch0_cycle3.md",
+          "outputPath": "01_sns/ch0_cycle3.json",
+          "title": "Cycle 3 -- POC carte réseau",
+          "navTitle": "Cycle 3",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
+        },
+        {
           "sourcePath": "01_sns/ch1_installation.md",
           "outputPath": "01_sns/ch1_installation.json",
           "title": "Installation des outils",
@@ -1163,6 +1174,50 @@
             "Arnaud Bannier",
             "Nicolas Bodin"
           ]
+        },
+        {
+          "sourcePath": "01_sns/ch3_codage_entiers.md",
+          "outputPath": "01_sns/ch3_codage_entiers.json",
+          "title": "Codage des entiers",
+          "navTitle": "Codage entiers",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
+        },
+        {
+          "sourcePath": "01_sns/ch3_objets.md",
+          "outputPath": "01_sns/ch3_objets.json",
+          "title": "Structures et objets en C",
+          "navTitle": "Structures et objets",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
+        },
+        {
+          "sourcePath": "01_sns/ch3_machine_etats.md",
+          "outputPath": "01_sns/ch3_machine_etats.json",
+          "title": "Machine à états",
+          "navTitle": "Machine à états",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
+        },
+        {
+          "sourcePath": "01_sns/ch3_projet.md",
+          "outputPath": "01_sns/ch3_projet.json",
+          "title": "Cycle 3 -- application au projet",
+          "navTitle": "Projet",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
         }
       ],
       "navigation": [
@@ -1197,6 +1252,17 @@
               "outputPath": "01_sns/ch0_cycle2.json",
               "title": "Cycle 2 -- ajout d'un récepteur dédié",
               "navTitle": "Cycle 2",
+              "navHidden": false,
+              "authors": [
+                "Arnaud Bannier",
+                "Nicolas Bodin"
+              ]
+            },
+            {
+              "sourcePath": "01_sns/ch0_cycle3.md",
+              "outputPath": "01_sns/ch0_cycle3.json",
+              "title": "Cycle 3 -- POC carte réseau",
+              "navTitle": "Cycle 3",
               "navHidden": false,
               "authors": [
                 "Arnaud Bannier",
@@ -1296,6 +1362,56 @@
               "sourcePath": "01_sns/ch2_projet.md",
               "outputPath": "01_sns/ch2_projet.json",
               "title": "Cycle 2 -- application au projet",
+              "navTitle": "Projet",
+              "navHidden": false,
+              "authors": [
+                "Arnaud Bannier",
+                "Nicolas Bodin"
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "section",
+          "title": "3. POC carte réseau",
+          "chapters": [
+            {
+              "sourcePath": "01_sns/ch3_codage_entiers.md",
+              "outputPath": "01_sns/ch3_codage_entiers.json",
+              "title": "Codage des entiers",
+              "navTitle": "Codage entiers",
+              "navHidden": false,
+              "authors": [
+                "Arnaud Bannier",
+                "Nicolas Bodin"
+              ]
+            },
+            {
+              "sourcePath": "01_sns/ch3_objets.md",
+              "outputPath": "01_sns/ch3_objets.json",
+              "title": "Structures et objets en C",
+              "navTitle": "Structures et objets",
+              "navHidden": false,
+              "authors": [
+                "Arnaud Bannier",
+                "Nicolas Bodin"
+              ]
+            },
+            {
+              "sourcePath": "01_sns/ch3_machine_etats.md",
+              "outputPath": "01_sns/ch3_machine_etats.json",
+              "title": "Machine à états",
+              "navTitle": "Machine à états",
+              "navHidden": false,
+              "authors": [
+                "Arnaud Bannier",
+                "Nicolas Bodin"
+              ]
+            },
+            {
+              "sourcePath": "01_sns/ch3_projet.md",
+              "outputPath": "01_sns/ch3_projet.json",
+              "title": "Cycle 3 -- application au projet",
               "navTitle": "Projet",
               "navHidden": false,
               "authors": [

@@ -796,6 +796,10 @@
       "outputPath": "01_sns/ch0_cycle2.json",
       "blocks": {}
     },
+    "sns-0-cycle3": {
+      "outputPath": "01_sns/ch0_cycle3.json",
+      "blocks": {}
+    },
     "sns-1-installation": {
       "outputPath": "01_sns/ch1_installation.json",
       "blocks": {}
@@ -826,6 +830,22 @@
     },
     "sns-2-projet": {
       "outputPath": "01_sns/ch2_projet.json",
+      "blocks": {}
+    },
+    "sns-3-codage-entiers": {
+      "outputPath": "01_sns/ch3_codage_entiers.json",
+      "blocks": {}
+    },
+    "sns-3-objets": {
+      "outputPath": "01_sns/ch3_objets.json",
+      "blocks": {}
+    },
+    "sns-3-machine-etats": {
+      "outputPath": "01_sns/ch3_machine_etats.json",
+      "blocks": {}
+    },
+    "sns-3-projet": {
+      "outputPath": "01_sns/ch3_projet.json",
       "blocks": {}
     },
     "alg3-espaces-vectoriels": {
