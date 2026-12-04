@@ -799,10 +799,32 @@
           ]
         },
         {
-          "sourcePath": "01_ai_data/ch3_compilation.md",
-          "outputPath": "01_ai_data/ch3_compilation.json",
-          "title": "Compiler et tester sur le robot",
-          "navTitle": "Compilation",
+          "sourcePath": "01_ai_data/ch3_compilation_manuelle.md",
+          "outputPath": "01_ai_data/ch3_compilation_manuelle.json",
+          "title": "Compiler et tester manuellement sur le robot",
+          "navTitle": "Compilation manuelle",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
+        },
+        {
+          "sourcePath": "01_ai_data/ch3_compilation_avec_vs.md",
+          "outputPath": "01_ai_data/ch3_compilation_avec_vs.json",
+          "title": "Développement distant avec Visual Studio",
+          "navTitle": "Visual Studio à distance",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
+        },
+        {
+          "sourcePath": "01_ai_data/ch3_depannage.md",
+          "outputPath": "01_ai_data/ch3_depannage.json",
+          "title": "Connexion et dépannage du robot",
+          "navTitle": "Connexion et dépannage",
           "navHidden": false,
           "authors": [
             "Arnaud Bannier",
@@ -971,10 +993,32 @@
           "title": "3. Découverte du robot",
           "chapters": [
             {
-              "sourcePath": "01_ai_data/ch3_compilation.md",
-              "outputPath": "01_ai_data/ch3_compilation.json",
-              "title": "Compiler et tester sur le robot",
-              "navTitle": "Compilation",
+              "sourcePath": "01_ai_data/ch3_compilation_manuelle.md",
+              "outputPath": "01_ai_data/ch3_compilation_manuelle.json",
+              "title": "Compiler et tester manuellement sur le robot",
+              "navTitle": "Compilation manuelle",
+              "navHidden": false,
+              "authors": [
+                "Arnaud Bannier",
+                "Nicolas Bodin"
+              ]
+            },
+            {
+              "sourcePath": "01_ai_data/ch3_compilation_avec_vs.md",
+              "outputPath": "01_ai_data/ch3_compilation_avec_vs.json",
+              "title": "Développement distant avec Visual Studio",
+              "navTitle": "Visual Studio à distance",
+              "navHidden": false,
+              "authors": [
+                "Arnaud Bannier",
+                "Nicolas Bodin"
+              ]
+            },
+            {
+              "sourcePath": "01_ai_data/ch3_depannage.md",
+              "outputPath": "01_ai_data/ch3_depannage.json",
+              "title": "Connexion et dépannage du robot",
+              "navTitle": "Connexion et dépannage",
               "navHidden": false,
               "authors": [
                 "Arnaud Bannier",

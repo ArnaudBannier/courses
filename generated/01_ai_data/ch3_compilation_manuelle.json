@@ -1,0 +1,595 @@
+{
+  "sourcePath": "01_ai_data/ch3_compilation_manuelle.md",
+  "title": "Compiler et tester manuellement sur le robot",
+  "navTitle": "Compilation manuelle",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "html",
+      "html": "<p>Jusqu'à présent, Visual Studio a configuré et compilé vos projets C sur votre PC, puis lancé l'application ou les tests. Pour vérifier votre programme sur le robot, il faut maintenant le construire pour cet autre ordinateur et l'y exécuter.</p>\n<p>Vous continuerez à travailler sur votre PC, où se trouve le projet principal, puis vous en copierez les fichiers sur le robot. Le robot sert à vérifier le logiciel sur le matériel réel, pas à conserver l'unique copie de vos sources :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Une coupure de connexion peut vous empêcher de récupérer les dernières modifications faites directement sur le robot."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Un problème matériel ou une réinstallation du robot peut entraîner la perte de fichiers qui n'existent que sur celui-ci."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Le parcours comprend des projets qui fonctionnent uniquement sur le PC et des projets qui s'exécutent sur le robot. Les garder au même endroit facilite leur organisation et leur suivi avec Git."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Vous pouvez compiler et tester localement les parties simulées sans robot. Une fois prêt, vous copiez les sources sur le robot pour compiler ou vérifier le comportement matériel."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Visual Studio peut synchroniser le projet avec le robot ; le PC reste ainsi votre environnement de travail habituel."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Avant d'automatiser ces opérations avec Visual Studio, nous allons découvrir comment les réaliser depuis un terminal. Cela vous permettra de comprendre ce que l'IDE fait pour vous et de distinguer ce qui se passe sur le PC de ce qui se passe sur le robot.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "note",
+      "displayLabel": "Note 1",
+      "number": "1",
+      "options": {
+        "numbered": true,
+        "collapsible": true,
+        "collapsed": false
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Si vous n'avez pas accès au robot, si la connexion ne fonctionne pas ou si une installation prend du temps, poursuivez la lecture et commencez le projet sur le PC. Les projets sont organisés pour permettre le développement local, notamment avec la simulation des GPIO. Pour résoudre un problème de connexion, consultez <a href=\"@data-3-help\">cette page</a>.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Les étapes de construction et de test",
+      "slug": "les-étapes-de-construction-et-de-test",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": "<p>Cette première partie présente les grandes étapes : se connecter au robot, configurer et compiler le projet, puis lancer l'application et ses tests. Les commandes sont données pour comprendre le rôle de chaque étape et faire le lien avec Visual Studio. Vous n'avez pas besoin de les exécuter tout de suite : dans la seconde partie, un tutoriel vous guidera pas à pas.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Se connecter au robot",
+      "slug": "se-connecter-au-robot"
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "definition",
+      "titleHtml": "SSH",
+      "displayLabel": "Definition 1",
+      "number": "1",
+      "options": {
+        "numbered": true,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "fill"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p><span class=\"md-emph\"><strong>SSH</strong></span> (Secure Shell) est un protocole qui permet de se connecter de manière sécurisée à un autre ordinateur et d'y ouvrir un terminal. Une fois connecté au robot, les commandes saisies dans ce terminal sont exécutées sur le robot, et non sur votre ordinateur.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Vous pouvez ainsi accéder au terminal du robot depuis votre PC. La page <a href=\"@data-3-help\">Connexion et dépannage</a> explique comment établir cette connexion. Il reste ensuite à copier le projet sur le robot pour pouvoir y travailler.</p>\n<p>Une fois le projet copié, vous pouvez lancer les commandes de configuration, de compilation, d'exécution et de test dans le terminal SSH. Dans les exemples ci-dessous, le projet se trouve dans <code>~/discovery_project</code>, et les commandes sont lancées à sa racine, là où se trouve son fichier <code>CMakeLists.txt</code> principal.\nLe terminal doit alors afficher quelque chose comme :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $\n</span></code></pre>\n<p>Le nom de votre robot et le dossier affichés peuvent être différents.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Configurer le projet",
+      "slug": "configurer-le-projet"
+    },
+    {
+      "kind": "html",
+      "html": "<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ cmake <span class=\"token parameter variable\">-S</span> <span class=\"token builtin class-name\">.</span> <span class=\"token parameter variable\">-B</span> build\n</span></code></pre>\n<p>Cette commande configure le projet avec CMake :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>-S .</code> désigne le dossier courant (<code>.</code>) comme dossier contenant les sources et le <code>CMakeLists.txt</code> principal ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>-B build</code> indique que les fichiers nécessaires à la compilation seront générés dans le dossier <code>build</code>."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>La configuration prépare le système de compilation, mais ne compile pas encore l'application.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "info",
+      "titleHtml": "Équivalent dans Visual Studio",
+      "displayLabel": "Info 1",
+      "number": "1",
+      "options": {
+        "numbered": true,
+        "collapsible": true,
+        "collapsed": false
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Lorsque vous ouvrez un projet CMake dans Visual Studio, l'IDE le configure automatiquement. Pour observer cette étape et les messages qu'elle produit, ouvrez la fenêtre <strong>Sortie</strong>, puis choisissez <strong>CMake</strong> dans la liste des sources de sortie. Si la configuration du projet change, Visual Studio peut la relancer automatiquement.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Construire le programme",
+      "slug": "construire-le-programme"
+    },
+    {
+      "kind": "html",
+      "html": "<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ cmake <span class=\"token parameter variable\">--build</span> build\n</span></code></pre>\n<p>Cette commande demande à CMake de compiler le projet configuré dans <code>build</code>. Elle transforme les fichiers sources en exécutables. Si la compilation signale une erreur, corrigez-la avant d'essayer de lancer le programme.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "info",
+      "titleHtml": "Équivalent dans Visual Studio",
+      "displayLabel": "Info 2",
+      "number": "2",
+      "options": {
+        "numbered": true,
+        "collapsible": true,
+        "collapsed": false
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Dans Visual Studio, choisissez <strong>Générer > Tout générer</strong>, ou utilisez le raccourci <strong>Ctrl+Maj+B</strong>. Visual Studio lance alors la compilation et affiche les éventuelles erreurs dans ses fenêtres de sortie.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Exécuter l'application",
+      "slug": "exécuter-lapplication"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Pour le projet utilisé dans le tutoriel, la commande suivante lance l'exécutable <code>application</code>, construit dans <code>build/application</code> :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ ./build/application/application\n</span></code></pre>\n<p>Le préfixe <code>./</code> indique que le chemin est relatif au dossier courant. Les messages du programme apparaissent dans le terminal. Si l'application attend une action, comme l'appui sur un bouton, elle continue de s'exécuter jusqu'à ce qu'elle termine ou qu'on l'interrompe.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "info",
+      "titleHtml": "Équivalent dans Visual Studio",
+      "displayLabel": "Info 3",
+      "number": "3",
+      "options": {
+        "numbered": true,
+        "collapsible": true,
+        "collapsed": false
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Pour lancer le programme sans débogueur, choisissez <strong>Déboguer > Exécuter sans débogage</strong> ou utilisez <strong>Ctrl+F5</strong>. Le débogueur n'est pas nécessaire pour simplement exécuter l'application.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Exécuter les tests",
+      "slug": "exécuter-les-tests"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Pour lancer tous les tests enregistrés dans le projet :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ <span class=\"token punctuation\">(</span>cd build <span class=\"token operator\">&#x26;&#x26;</span> ctest -V<span class=\"token punctuation\">)</span>\n</span></code></pre>\n<p>Pour ne lancer qu'une sélection de tests, ajoutez l'option <code>-R</code> suivie d'un filtre :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ <span class=\"token punctuation\">(</span>cd build <span class=\"token operator\">&#x26;&#x26;</span> ctest <span class=\"token parameter variable\">-R</span> filtre -V<span class=\"token punctuation\">)</span>\n</span></code></pre>\n<p>La commande entre parenthèses s'exécute dans un sous-shell :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>cd build</code> se place dans le dossier de construction, où CTest trouve la configuration des tests ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>ctest</code> exécute les tests enregistrés dans le projet ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>-R filtre</code> sélectionne les tests dont le nom correspond au filtre. Par exemple, <code>vec2</code> sélectionne les tests dont le nom contient <code>vec2</code> ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<code>-V</code> demande un affichage détaillé des commandes et des sorties des tests."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Un filtre ne désigne pas nécessairement un test unique : il peut sélectionner plusieurs cas dont les noms correspondent. Sans l'option <code>-R</code>, CTest lance tous les cas enregistrés. Cette commande exécute les tests, pas le programme principal <code>application</code>.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "info",
+      "titleHtml": "Équivalent dans Visual Studio",
+      "displayLabel": "Info 4",
+      "number": "4",
+      "options": {
+        "numbered": true,
+        "collapsible": true,
+        "collapsed": false
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Dans Visual Studio, ouvrez l'<strong>Explorateur de tests</strong> pour afficher les cas disponibles. Vous pouvez lancer tous les tests ou sélectionner certains cas, comme avec un filtre CTest.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Mise en pratique",
+      "slug": "mise-en-pratique",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "titleHtml": "Compiler et tester sur le robot",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Suivez le tutoriel ci-dessous en effectuant chaque manipulation au fur et à mesure de votre lecture : vous copierez le projet <code>s1_2_cmake</code> sur le robot, puis vous le compilerez et lancerez son application et ses tests.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Vous allez maintenant mettre en pratique les étapes présentées ci-dessus. Vous aurez besoin d'une connexion SSH au robot et d'un accès à Internet pour installer les outils. Si vous ne pouvez pas vous connecter, vous pouvez commencer le projet sur votre PC et revenir à cette procédure plus tard.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Installer les outils de compilation",
+      "slug": "installer-les-outils-de-compilation"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Dans un terminal connecté au robot en SSH, installez les outils nécessaires :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~ $ <span class=\"token function\">sudo</span> <span class=\"token function\">apt</span> <span class=\"token function\">install</span> build-essential cmake <span class=\"token function\">rsync</span> ninja-build\n</span></code></pre>\n<p>Le gestionnaire de paquets peut demander votre confirmation avant l'installation.</p>\n<table>\n<thead>\n<tr>\n<th>Outil</th>\n<th>Rôle</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td><code>build-essential</code></td>\n<td>Installe les outils essentiels de compilation, notamment le compilateur C et <code>make</code>.</td>\n</tr>\n<tr>\n<td><code>cmake</code></td>\n<td>Configure le projet et génère les fichiers nécessaires à sa compilation.</td>\n</tr>\n<tr>\n<td><code>rsync</code></td>\n<td>Synchronise des fichiers entre le PC et le robot ; Visual Studio l'utilise pour le développement distant.</td>\n</tr>\n<tr>\n<td><code>ninja-build</code></td>\n<td>Installe Ninja, un outil de construction que CMake et Visual Studio peuvent utiliser.</td>\n</tr>\n</tbody>\n</table>"
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Copier le projet sur le robot",
+      "slug": "copier-le-projet-sur-le-robot"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Nous allons transférer le projet <code>s1_2_cmake</code> depuis Windows avec <code>scp</code>. Le transfert part du dossier qui contient le <code>CMakeLists.txt</code> principal.</p>\n<p>Avant la copie, supprimez de la copie locale les dossiers <code>build</code> et <code>.vs</code> s'ils existent. <code>build</code> contient des fichiers produits par une compilation précédente, liés notamment à la plateforme et au générateur utilisés. <code>.vs</code> contient des données de travail propres à Visual Studio, comme son cache et des paramètres locaux ; aucun de ces deux dossiers n'est nécessaire pour reconstruire le projet sur le robot. Visual Studio peut les recréer sur le PC.</p>\n<p>Sur votre PC, ouvrez un terminal PowerShell à la racine du projet <code>s1_2_cmake</code>. Exécutez ensuite la commande ci-dessous. <code>192.168.1.16</code> est une adresse d'exemple : remplacez-la par l'adresse IP de votre robot.</p>\n<pre class=\"language-powershell\"><code class=\"language-powershell code-highlight\"><span class=\"code-line\">scp <span class=\"token operator\">-</span>r <span class=\"token punctuation\">.</span> pi@192<span class=\"token punctuation\">.</span>168<span class=\"token punctuation\">.</span>1<span class=\"token punctuation\">.</span>16:<span class=\"token operator\">/</span>home/pi/discovery_project\n</span></code></pre>\n<p>Dans un second terminal, connectez-vous au robot en SSH.\nVérifiez que le dossier a été copié, puis entrez dedans :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~ $ <span class=\"token function\">ls</span>\n</span><span class=\"code-line\">discovery_project\n</span><span class=\"code-line\">pi@potoobot:~ $ <span class=\"token builtin class-name\">cd</span> ~/discovery_project\n</span></code></pre>\n<p>Si vous n'êtes pas dans votre dossier personnel (<code>/home/pi</code>, également noté <code>~</code>), la commande <code>cd</code> sans argument vous ramène directement. <code>ls</code> affiche son contenu ; vous devez y voir <code>discovery_project</code>. Vérifiez que vous êtes à la racine du projet, là où se trouve son <code>CMakeLists.txt</code> principal :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ <span class=\"token builtin class-name\">pwd</span>\n</span><span class=\"code-line\">/home/pi/discovery_project\n</span><span class=\"code-line\">pi@potoobot:~/discovery_project $ <span class=\"token function\">ls</span>\n</span><span class=\"code-line\">application  CMakeLists.txt  CMakePresets.json  README.md\n</span></code></pre>"
+    },
+    {
+      "kind": "block",
+      "blockType": "warning",
+      "titleHtml": "Sur quel ordinateur les commandes s&#39;exécutent-elles ?",
+      "displayLabel": "Warning 1",
+      "number": "1",
+      "options": {
+        "numbered": true,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "fill"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Les commandes saisies dans le terminal SSH s'exécutent sur le robot. Les commandes saisies dans PowerShell s'exécutent sur votre PC. Vérifiez le terminal actif avant de lancer une commande.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Configurer et compiler",
+      "slug": "configurer-et-compiler"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Dans le terminal SSH, à la racine de <code>discovery_project</code>, configurez le projet :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ cmake <span class=\"token parameter variable\">-S</span> <span class=\"token builtin class-name\">.</span> <span class=\"token parameter variable\">-B</span> build\n</span></code></pre>\n<p><code>-S .</code> désigne le dossier courant comme dossier source du projet ; <code>-B build</code> place les fichiers de compilation dans un nouveau dossier <code>build</code>. La configuration prépare la compilation, mais ne compile pas encore l'application.</p>\n<p>Compilez ensuite le projet :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ cmake <span class=\"token parameter variable\">--build</span> build\n</span></code></pre>\n<p>Si CMake ou le compilateur signale une erreur, lisez le message et corrigez le problème avant de poursuivre.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Exécuter l'application et les tests",
+      "slug": "exécuter-lapplication-et-les-tests"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Dans le projet <code>s1_2_cmake</code>, l'exécutable de l'application se trouve dans <code>build/application</code> :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ ./build/application/application\n</span></code></pre>\n<p>Pour lancer tous les tests enregistrés dans le projet :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ <span class=\"token punctuation\">(</span>cd build <span class=\"token operator\">&#x26;&#x26;</span> ctest -V<span class=\"token punctuation\">)</span>\n</span></code></pre>\n<p>Pour afficher d'abord la liste des tests :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ <span class=\"token punctuation\">(</span>cd build <span class=\"token operator\">&#x26;&#x26;</span> ctest -N<span class=\"token punctuation\">)</span>\n</span></code></pre>\n<p>Pour lancer une sélection, remplacez <code>filtre</code> par une partie du nom d'un ou de plusieurs tests :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ <span class=\"token punctuation\">(</span>cd build <span class=\"token operator\">&#x26;&#x26;</span> ctest <span class=\"token parameter variable\">-R</span> filtre -V<span class=\"token punctuation\">)</span>\n</span></code></pre>\n<p><code>-R</code> filtre les tests par leur nom et <code>-V</code> affiche leurs commandes et leurs sorties. Un filtre peut correspondre à plusieurs tests.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 2,
+      "text": "Nettoyer le projet copié",
+      "slug": "nettoyer-le-projet-copié"
+    },
+    {
+      "kind": "html",
+      "html": "<p>Une fois l'application et les tests exécutés, vous pouvez supprimer la copie de travail sur le robot. Dans le terminal SSH, vérifiez d'abord le chemin puis revenez dans votre dossier personnel :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/discovery_project $ <span class=\"token builtin class-name\">cd</span>\n</span><span class=\"code-line\">pi@potoobot:~ $ <span class=\"token function\">ls</span>\n</span></code></pre>\n<p>Vérifiez que <code>discovery_project</code> est bien le dossier que vous souhaitez supprimer, puis lancez :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~ $ <span class=\"token function\">rm</span> <span class=\"token parameter variable\">-r</span> discovery_project\n</span></code></pre>\n<p>Cette commande supprime la copie sur le robot, pas le projet conservé sur votre PC. Ne la lancez pas si vous n'avez pas vérifié le dossier courant et son contenu.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Bilan",
+      "slug": "bilan",
+      "sectionNumber": 3
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "typeName": "Je sais faire",
+      "displayLabel": "Je sais faire",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "unordered-list",
+          "content": [
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Expliquer pourquoi le projet principal doit rester sur le PC."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Distinguer la configuration, la compilation, l'exécution et les tests, et faire le lien avec Visual Studio."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Copier un projet sur le robot sans transférer les dossiers de génération locaux."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Configurer et compiler un projet CMake sur le robot."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Exécuter l'application et choisir des tests avec CTest."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "brief": [
+    {
+      "kind": "html",
+      "html": "<p>Comprenez pourquoi le projet reste sur votre PC, puis copiez-le sur le robot pour le configurer, le compiler et exécuter son application et ses tests depuis un terminal.</p>"
+    }
+  ],
+  "tooltipDefs": {},
+  "toc": [
+    {
+      "depth": 1,
+      "text": "Les étapes de construction et de test",
+      "id": "les-étapes-de-construction-et-de-test",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 2,
+      "text": "Se connecter au robot",
+      "id": "se-connecter-au-robot"
+    },
+    {
+      "depth": 2,
+      "text": "Configurer le projet",
+      "id": "configurer-le-projet"
+    },
+    {
+      "depth": 2,
+      "text": "Construire le programme",
+      "id": "construire-le-programme"
+    },
+    {
+      "depth": 2,
+      "text": "Exécuter l'application",
+      "id": "exécuter-lapplication"
+    },
+    {
+      "depth": 2,
+      "text": "Exécuter les tests",
+      "id": "exécuter-les-tests"
+    },
+    {
+      "depth": 1,
+      "text": "Mise en pratique",
+      "id": "mise-en-pratique",
+      "sectionNumber": 2
+    },
+    {
+      "depth": 2,
+      "text": "Installer les outils de compilation",
+      "id": "installer-les-outils-de-compilation"
+    },
+    {
+      "depth": 2,
+      "text": "Copier le projet sur le robot",
+      "id": "copier-le-projet-sur-le-robot"
+    },
+    {
+      "depth": 2,
+      "text": "Configurer et compiler",
+      "id": "configurer-et-compiler"
+    },
+    {
+      "depth": 2,
+      "text": "Exécuter l'application et les tests",
+      "id": "exécuter-lapplication-et-les-tests"
+    },
+    {
+      "depth": 2,
+      "text": "Nettoyer le projet copié",
+      "id": "nettoyer-le-projet-copié"
+    },
+    {
+      "depth": 1,
+      "text": "Bilan",
+      "id": "bilan",
+      "sectionNumber": 3
+    }
+  ],
+  "figureModules": []
+}

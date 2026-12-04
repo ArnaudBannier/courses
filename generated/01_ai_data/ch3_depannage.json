@@ -1,0 +1,222 @@
+{
+  "sourcePath": "01_ai_data/ch3_depannage.md",
+  "title": "Connexion et dépannage du robot",
+  "navTitle": "Connexion et dépannage",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "html",
+      "html": "<p>Si vous n'avez pas rencontré de problème pour synchroniser et compiler votre projet avec Visual Studio, vous pouvez passer à la page suivante.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Se connecter au robot en SSH",
+      "slug": "se-connecter-au-robot-en-ssh",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": "<p>Pour ouvrir un terminal distant, votre PC et le robot doivent pouvoir communiquer sur le même réseau. Vous pouvez utiliser le réseau Wi-Fi de l'ESIEA lorsque vous êtes sur place, ou votre réseau Wi-Fi personnel.</p>\n<p>Ouvrez PowerShell ou un autre terminal sur votre PC et connectez-vous avec le nom d'utilisateur et l'adresse de votre robot :</p>\n<pre class=\"language-powershell\"><code class=\"language-powershell code-highlight\"><span class=\"code-line\">ssh pi@192<span class=\"token punctuation\">.</span>168<span class=\"token punctuation\">.</span>1<span class=\"token punctuation\">.</span>16\n</span></code></pre>\n<p><code>192.168.1.16</code> est une adresse d'exemple : utilisez l'adresse affichée sur l'écran du robot ou obtenue avec <code>hostname -I</code>, comme expliqué plus bas. Le nom de votre robot peut également fonctionner sur votre Wi-Fi personnel.</p>\n<p>Lors de la première connexion, SSH peut demander de confirmer l'identité de l'hôte. Vérifiez que vous vous connectez bien à votre robot avant de confirmer. Lorsque vous saisissez le mot de passe dans un terminal SSH, aucun caractère ni symbole ne s'affiche : c'est normal.</p>"
+    },
+    {
+      "kind": "block",
+      "blockType": "warning",
+      "titleHtml": "Terminal local ou distant",
+      "displayLabel": "Warning 1",
+      "number": "1",
+      "options": {
+        "numbered": true,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "fill"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Une fois connecté en SSH, les commandes sont exécutées sur le robot. Avant de copier, compiler ou supprimer des fichiers, vérifiez dans quel terminal vous vous trouvez.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Si la connexion échoue, vérifiez que le PC et le robot sont sur le même réseau, que l'adresse IP est correcte et qu'un VPN ne détourne pas la connexion. Vous pouvez tester SSH depuis PowerShell avant de configurer Visual Studio.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Trouver l'adresse et configurer le Wi-Fi",
+      "slug": "trouver-ladresse-et-configurer-le-wi-fi",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": "<p>Si vous avez accès au robot par son écran ou par une connexion série, ouvrez un terminal sur le robot et affichez les adresses réseau :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\"><span class=\"token function\">hostname</span> <span class=\"token parameter variable\">-I</span>\n</span></code></pre>\n<p>Pour afficher le nom d'hôte du robot :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\"><span class=\"token function\">hostname</span>\n</span></code></pre>\n<p>La commande suivante affiche l'état des connexions réseau :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">nmcli\n</span></code></pre>\n<p>Pour consulter les réseaux Wi-Fi visibles, vous pouvez également utiliser :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">nmcli device wifi list\n</span></code></pre>\n<p>Pour choisir ou modifier une connexion, lancez l'assistant en mode texte de NetworkManager :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\"><span class=\"token function\">sudo</span> nmtui\n</span></code></pre>\n<p>Dans le menu, choisissez <strong>Activate a connection</strong>, puis sélectionnez le réseau souhaité. Pour utiliser le robot chez vous ou avec le partage de connexion d'un téléphone, sélectionnez votre réseau Wi-Fi personnel et fournissez ses identifiants lorsque le système le demande. Une fois connecté, vérifiez à nouveau l'adresse avec <code>hostname -I</code>. Sur certains robots, le hotspot interne est désactivé lorsque le robot rejoint un autre réseau.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Se connecter par câble série sous Windows",
+      "slug": "se-connecter-par-câble-série-sous-windows",
+      "sectionNumber": 3
+    },
+    {
+      "kind": "html",
+      "html": "<p>Si le robot n'est pas connecté au réseau ou si vous n'avez pas accès à son écran, une connexion série par USB permet d'ouvrir son terminal.</p>"
+    },
+    {
+      "kind": "ordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Ouvrez le Gestionnaire de périphériques avec <strong>Win+X</strong>."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Développez <strong>Ports (COM et LPT)</strong> et repérez le nouveau port qui apparaît lorsque vous branchez le câble USB au port USB du Raspberry Pi du robot. Notez son numéro, par exemple <code>COM4</code>. Ce numéro peut changer après un redémarrage ou un nouveau branchement."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Ouvrez putty, choisissez <strong>Serial</strong>, puis indiquez le port COM relevé. Laissez la vitesse par défaut."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "Cliquez sur <strong>Open</strong>, puis connectez-vous avec les identifiants de l'utilisateur <code>pi</code>."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Il peut être nécessaire de saisir le mot de passe au clavier : le collage ne fonctionne pas toujours dans le terminal série. Comme en SSH, la saisie du mot de passe ne s'affiche pas.</p>\n<p>Une fois connecté, utilisez <code>hostname -I</code> pour connaître l'adresse du robot, ou <code>hostname</code> pour connaître son nom. Vous pourrez ensuite tenter une connexion SSH depuis le PC.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Dépanner la connexion distante dans Visual Studio",
+      "slug": "dépanner-la-connexion-distante-dans-visual-studio",
+      "sectionNumber": 4
+    },
+    {
+      "kind": "html",
+      "html": "<p>Si Visual Studio ne parvient pas à configurer ou à compiler le projet sur le robot, vérifiez les points suivants dans l'ordre :</p>"
+    },
+    {
+      "kind": "ordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Tester SSH séparément.</strong> Depuis PowerShell, exécutez <code>ssh pi@192.168.1.16</code> en remplaçant l'adresse par celle du robot. Si cette connexion échoue, corrigez d'abord le réseau ou les identifiants ; Visual Studio utilise la même connexion."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Vérifier l'adresse et le réseau.</strong> Confirmez que l'adresse utilisée dans le Gestionnaire de connexions est celle du robot et que le PC est connecté au même réseau. Essayez temporairement sans VPN si votre réseau l'exige."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Vérifier le compte et le port.</strong> Le compte est celui communiqué pour le robot ; le port SSH standard est <code>22</code>."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Vérifier les charges de travail.</strong> Dans Visual Studio Installer, choisissez <strong>Modifier</strong> pour votre installation de Visual Studio et vérifiez que <strong>Développement Desktop en C++</strong> et <strong>Linux, Mac et développement embarqué avec C++</strong> sont installés."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Vérifier les outils sur le robot.</strong> Le développement distant nécessite notamment CMake, <code>rsync</code> et Ninja. La page <a href=\"@data-3-compilation\">Compilation manuelle</a> présente la commande d'installation."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Lire la sortie de CMake.</strong> Dans Visual Studio, ouvrez <strong>Affichage > Sortie</strong> et choisissez <strong>CMake</strong>. Repérez la première erreur : elle indique si le problème se produit pendant la connexion, la synchronisation, la configuration ou la compilation."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "brief": [
+    {
+      "kind": "html",
+      "html": "<p>Trouvez l'adresse du robot, connectez-vous en SSH ou par câble série, configurez le Wi-Fi et vérifiez les points courants en cas d'échec de la connexion distante dans Visual Studio.</p>"
+    }
+  ],
+  "tooltipDefs": {},
+  "toc": [
+    {
+      "depth": 1,
+      "text": "Se connecter au robot en SSH",
+      "id": "se-connecter-au-robot-en-ssh",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 1,
+      "text": "Trouver l'adresse et configurer le Wi-Fi",
+      "id": "trouver-ladresse-et-configurer-le-wi-fi",
+      "sectionNumber": 2
+    },
+    {
+      "depth": 1,
+      "text": "Se connecter par câble série sous Windows",
+      "id": "se-connecter-par-câble-série-sous-windows",
+      "sectionNumber": 3
+    },
+    {
+      "depth": 1,
+      "text": "Dépanner la connexion distante dans Visual Studio",
+      "id": "dépanner-la-connexion-distante-dans-visual-studio",
+      "sectionNumber": 4
+    }
+  ],
+  "figureModules": []
+}

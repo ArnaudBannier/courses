@@ -1,0 +1,322 @@
+{
+  "sourcePath": "01_ai_data/ch3_compilation_avec_vs.md",
+  "title": "Développement distant avec Visual Studio",
+  "navTitle": "Visual Studio à distance",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "html",
+      "html": "<p>Dans la page <a href=\"@data-3-compilation\">Compilation manuelle</a>, vous avez transféré les fichiers et lancé chaque commande vous-même. Visual Studio peut automatiser une partie de ce travail : il synchronise le projet du PC vers le robot, configure CMake et y compile le programme. Le dossier de travail principal reste sur le PC.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Préparer Visual Studio",
+      "slug": "préparer-visual-studio",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "titleHtml": "Compiler avec Visual Studio sur le robot",
+      "displayLabel": "Exercise",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Suivez les étapes de cette page en effectuant les manipulations au fur et à mesure de votre lecture : vous préparerez le projet, configurerez la connexion au robot, puis compilerez et exécuterez le programme et ses tests.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Ouvrez <strong>Visual Studio Installer</strong> et vérifiez que les charges de travail suivantes sont installées :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Développement Desktop en C++</strong></span> ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Linux, Mac et développement embarqué avec C++</strong></span>."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Si une charge de travail manque, choisissez <strong>Modifier</strong> sur l'installation de Visual Studio que vous utilisez, cochez-la, puis appliquez les modifications.</p>\n<p>Téléchargez le projet <code>s1_3_robot</code> sur Moodle. Vous devez ensuite extraire l'archive puis ranger le dossier du projet dans votre dossier correspondant au parcours.\nOuvrez ensuite le dossier du projet <code>s1_3_robot</code> dans Visual Studio. Vérifiez que CMake configure correctement le projet avec le preset Windows, puis construisez-le avec <strong>Ctrl+Maj+B</strong> et lancez l'application, par exemple avec <strong>Ctrl+F5</strong>. Cette première vérification confirme que le projet fonctionne sur le PC avant de le compiler sur le robot.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Ajouter la connexion au robot",
+      "slug": "ajouter-la-connexion-au-robot",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": "<p>Dans Visual Studio, ouvrez <strong>Outils > Gestionnaire de connexions</strong>, puis ajoutez une connexion avec les paramètres suivants :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Nom de l'hôte</strong> :</span> adresse IP ou nom de votre robot ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Port</strong> :</span> <code>22</code> ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Nom d'utilisateur</strong> :</span> <code>pi</code> ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Type d'authentification</strong> :</span> mot de passe ;"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Mot de passe</strong> :</span> le mot de passe de l'utilisateur <code>pi</code>. Il s'agit du mot de passe que vous utilisez pour vous connecter en ssh."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Visual Studio peut demander de confirmer l'identité du robot lors de la première connexion.</p>\n<p>Avant de poursuivre, vérifiez que vous pouvez vous connecter au robot en SSH avec ces mêmes paramètres. En cas de difficulté, consultez <a href=\"@data-3-help\">Connexion et dépannage</a>.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Configurer le projet sur le robot",
+      "slug": "configurer-le-projet-sur-le-robot",
+      "sectionNumber": 3
+    },
+    {
+      "kind": "html",
+      "html": "<p>Pour compiler le projet sur le robot, modifiez les sélections dans la barre d'outils de Visual Studio :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Système cible</strong> :</span> remplacez <strong>Ordinateur local</strong> par la connexion au robot que vous venez d'ajouter. Vous devriez voir son adresse IP ou son nom dans la liste."
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<span class=\"md-emph\"><strong>Configuration</strong> :</span> sélectionnez <strong>linux-debug</strong> parmi les presets définis dans le fichier <code>CMakePresets.json</code> du projet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Pour suivre la configuration, ouvrez <strong>Affichage > Sortie</strong> et choisissez <strong>CMake</strong> comme source de sortie. Le changement de cible ou de preset déclenche la configuration du projet sur le robot.</p>\n<p>Lors de cette configuration, Visual Studio commence par synchroniser les fichiers du PC vers le robot. Il utilise <code>rsync</code> pour transférer les modifications nécessaires, puis lance CMake sur le robot. Vous pouvez voir dans la sortie des messages indiquant le début et la fin de la copie, suivis des messages de configuration CMake et du compilateur.</p>\n<p>Voici un exemple de sortie ; certaines lignes sont omises et les versions ou les durées peuvent être différentes sur votre robot :</p>\n<pre class=\"language-text\"><code class=\"language-text code-highlight\"><span class=\"code-line\">1> Copie des fichiers sur la machine distante.\n</span><span class=\"code-line\">1> Début de la copie des fichiers sur la machine distante.\n</span><span class=\"code-line\">1> [rsync] ...\n</span><span class=\"code-line\">[......................................]\n</span><span class=\"code-line\">1> Fin de la copie des fichiers (durée calendaire 00h:00m:06s:009ms).\n</span><span class=\"code-line\">1> La génération de CMake a démarré pour la configuration : 'linux-debug-linux-debug'.\n</span><span class=\"code-line\">1> Exécutable cmake trouvé sur /usr/bin/cmake.\n</span><span class=\"code-line\">1> [CMake] -- The C compiler identification is GNU 10.2.1\n</span><span class=\"code-line\">1> [CMake] -- The CXX compiler identification is GNU 10.2.1\n</span><span class=\"code-line\">[......................................]\n</span><span class=\"code-line\">1> Fin de la génération de CMake.\n</span></code></pre>\n<p>Si la configuration se termine sans erreur, construisez le projet avec <strong>Ctrl+Maj+B</strong>. La compilation est alors effectuée sur le robot. Si elle échoue, consultez les messages dans la fenêtre <strong>Sortie</strong> avant de modifier le code.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Exécuter l'application et les tests",
+      "slug": "exécuter-lapplication-et-les-tests",
+      "sectionNumber": 4
+    },
+    {
+      "kind": "html",
+      "html": "<p>La méthode la plus directe pour lancer l'application et les tests reste d'utiliser un terminal connecté au robot.\nVous pouvez aussi ouvrir un terminal dans Visual Studio avec <strong>Affichage > Terminal</strong>. Selon la version de Visual Studio, utilisez le menu associé à l'onglet du terminal pour choisir le terminal de la connexion distante.</p>\n<p>Dans les exemples suivants, l'<span class=\"md-tooltip-trigger md-tooltip-ready\" tabindex=\"0\" data-tooltip-ref=\"tooltip-invite\">invite de commande</span> avant le signe <code>$</code> indique l'utilisateur, le nom du robot et le dossier courant : ne la saisissez pas. Le nom de votre robot peut être différent, tout comme le chemin si vous avez donné un autre nom au projet ou sélectionné un autre preset.</p>\n\n<p>Depuis la racine du compte (<code>~</code>), rejoignez le dossier de construction du projet <code>s1_3_robot</code> :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~ $ <span class=\"token builtin class-name\">cd</span> ~/projects/s1_3_robot/build/linux-debug\n</span></code></pre>"
+    },
+    {
+      "kind": "block",
+      "blockType": "info",
+      "titleHtml": "Dossiers distants du projet",
+      "displayLabel": "Info",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false
+      },
+      "content": [
+        {
+          "kind": "html",
+          "html": "<p>Ce chemin dépend de la configuration du projet, et non d'un emplacement par défaut de Visual Studio. Dans <code>CMakePresets.json</code>, les réglages propres à Visual Studio indiquent où copier les sources sur le robot :</p><pre class=\"language-json\"><code class=\"language-json code-highlight\"><span class=\"code-line\"><span class=\"token property\">\"vendor\"</span><span class=\"token operator\">:</span> <span class=\"token punctuation\">{</span>\n</span><span class=\"code-line\">    <span class=\"token property\">\"microsoft.com/VisualStudioSettings/CMake/1.0\"</span><span class=\"token operator\">:</span> <span class=\"token punctuation\">{</span>\n</span><span class=\"code-line\">        <span class=\"token property\">\"hostOS\"</span><span class=\"token operator\">:</span> <span class=\"token punctuation\">[</span><span class=\"token string\">\"Linux\"</span><span class=\"token punctuation\">]</span>\n</span><span class=\"code-line\">    <span class=\"token punctuation\">}</span><span class=\"token punctuation\">,</span>\n</span><span class=\"code-line\">    <span class=\"token property\">\"microsoft.com/VisualStudioRemoteSettings/CMake/1.0\"</span><span class=\"token operator\">:</span> <span class=\"token punctuation\">{</span>\n</span><span class=\"code-line\">        <span class=\"token property\">\"sourceDir\"</span><span class=\"token operator\">:</span> <span class=\"token string\">\"/home/pi/projects/$ms{projectDirName}\"</span>\n</span><span class=\"code-line\">    <span class=\"token punctuation\">}</span>\n</span><span class=\"code-line\"><span class=\"token punctuation\">}</span>\n</span></code></pre><p>Le nom du dossier local du projet remplace <code>$ms{projectDirName}</code>. Ainsi, pour <code>s1_3_robot</code>, les sources sont copiées dans <code>/home/pi/projects/s1_3_robot</code>. Les autres projets qui utilisent ce même réglage seront eux aussi synchronisés dans <code>projects</code>, chacun dans son propre dossier.</p><p>Le preset précise également le dossier de construction :</p><pre class=\"language-json\"><code class=\"language-json code-highlight\"><span class=\"code-line\"><span class=\"token property\">\"binaryDir\"</span><span class=\"token operator\">:</span> <span class=\"token string\">\"${sourceDir}/build/linux-debug\"</span>\n</span></code></pre><p><code>${sourceDir}</code> désigne ici le dossier des sources du projet sur le robot : les fichiers de construction sont donc placés dans son sous-dossier <code>build/linux-debug</code>.</p>"
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": "<p>Dans ce dossier, l'application et les tests se trouvent dans le sous-dossier <code>application</code> :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/projects/s1_3_robot/build/linux-debug $ <span class=\"token builtin class-name\">cd</span> application\n</span><span class=\"code-line\">pi@potoobot:~/projects/s1_3_robot/build/linux-debug/application $ ./application\n</span></code></pre>\n<p>Pour exécuter les tests, utilisez CTest :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/projects/s1_3_robot/build/linux-debug/application $ ctest <span class=\"token parameter variable\">-R</span> filtre <span class=\"token parameter variable\">-V</span>\n</span></code></pre>\n<p>Remplacez <code>filtre</code> par une partie du nom des tests que vous souhaitez lancer. Pour afficher les noms disponibles depuis le même dossier :</p>\n<pre class=\"language-bash\"><code class=\"language-bash code-highlight\"><span class=\"code-line\">pi@potoobot:~/projects/s1_3_robot/build/linux-debug/application $ ctest <span class=\"token parameter variable\">-N</span>\n</span></code></pre>\n<p>Essayez ensuite de modifier <code>main.c</code> sur le PC, par exemple en ajoutant un <code>printf</code>, puis reconstruisez le projet. Visual Studio synchronise les fichiers modifiés et compile la nouvelle version sur le robot.</p>"
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Bilan",
+      "slug": "bilan",
+      "sectionNumber": 5
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "block",
+      "blockType": "exercise",
+      "typeName": "Je sais faire",
+      "displayLabel": "Je sais faire",
+      "options": {
+        "numbered": false,
+        "collapsible": true,
+        "collapsed": false,
+        "style": "rule"
+      },
+      "content": [
+        {
+          "kind": "unordered-list",
+          "content": [
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Configurer une connexion SSH dans Visual Studio."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Sélectionner le robot comme système cible et choisir un preset Linux."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Repérer la synchronisation et la configuration CMake dans la sortie."
+                }
+              ]
+            },
+            {
+              "kind": "list-item",
+              "content": [
+                {
+                  "kind": "html",
+                  "html": "Construire sur le robot et y lancer l'application ou les tests."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "brief": [
+    {
+      "kind": "html",
+      "html": "<p>Configurez Visual Studio pour synchroniser un projet CMake avec le robot, compiler le programme sur celui-ci et lancer l'application ou les tests dans un terminal distant.</p>"
+    }
+  ],
+  "tooltipDefs": {
+    "tooltip-invite": {
+      "html": "<span class=\"md-tooltip-line\">Par exemple <code>pi@potoobot:~</code>.</span>"
+    }
+  },
+  "toc": [
+    {
+      "depth": 1,
+      "text": "Préparer Visual Studio",
+      "id": "préparer-visual-studio",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 1,
+      "text": "Ajouter la connexion au robot",
+      "id": "ajouter-la-connexion-au-robot",
+      "sectionNumber": 2
+    },
+    {
+      "depth": 1,
+      "text": "Configurer le projet sur le robot",
+      "id": "configurer-le-projet-sur-le-robot",
+      "sectionNumber": 3
+    },
+    {
+      "depth": 1,
+      "text": "Exécuter l'application et les tests",
+      "id": "exécuter-lapplication-et-les-tests",
+      "sectionNumber": 4
+    },
+    {
+      "depth": 1,
+      "text": "Bilan",
+      "id": "bilan",
+      "sectionNumber": 5
+    }
+  ],
+  "figureModules": []
+}

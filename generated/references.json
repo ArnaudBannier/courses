@@ -765,7 +765,15 @@
       "blocks": {}
     },
     "data-3-compilation": {
-      "outputPath": "01_ai_data/ch3_compilation.json",
+      "outputPath": "01_ai_data/ch3_compilation_manuelle.json",
+      "blocks": {}
+    },
+    "data-3-dev": {
+      "outputPath": "01_ai_data/ch3_compilation_avec_vs.json",
+      "blocks": {}
+    },
+    "data-3-help": {
+      "outputPath": "01_ai_data/ch3_depannage.json",
       "blocks": {}
     },
     "data-3-prog-robot": {

@@ -127,7 +127,34 @@
     },
     {
       "kind": "html",
-      "html": "<p>Téléchargez <a href=\"https://visualstudio.microsoft.com/fr/\" target=\"_blank\" rel=\"noopener noreferrer\">Visual Studio 2026</a>. Nous parlons bien de l'IDE <code>Visual Studio</code> et non de <code>VSCode</code>.\nSi vous avez plusieurs choix, sélectionnez la version stable, et non une version Insider ou Preview.</p>\n<p>Lors de l'installation, ajoutez la charge de travail <strong>Développement Desktop en C++</strong> et vérifiez que vous avez bien la version <code>Community</code>.</p>"
+      "html": "<p>Téléchargez <a href=\"https://visualstudio.microsoft.com/fr/\" target=\"_blank\" rel=\"noopener noreferrer\">Visual Studio 2026</a>. Nous parlons bien de l'IDE <code>Visual Studio</code> et non de <code>VSCode</code>.\nSi vous avez plusieurs choix, sélectionnez la version stable, et non une version Insider ou Preview.</p>\n<p>Lors de l'installation, vérifiez que vous avez bien la version <code>Community</code>.\nAjoutez les charges de travail :</p>"
+    },
+    {
+      "kind": "unordered-list",
+      "content": [
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Développement Desktop en C++</strong>,"
+            }
+          ]
+        },
+        {
+          "kind": "list-item",
+          "content": [
+            {
+              "kind": "html",
+              "html": "<strong>Linux, Mac et développement embarqué avec C++</strong>."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "html",
+      "html": ""
     },
     {
       "kind": "heading",
