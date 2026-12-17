@@ -1,0 +1,92 @@
+{
+  "sourcePath": "03_algebra/ch6_moodle.md",
+  "title": "Rendu 3D",
+  "navTitle": "6. Rendu 3D",
+  "navHidden": false,
+  "authors": [
+    "Arnaud Bannier",
+    "Nicolas Bodin"
+  ],
+  "contentSchemaVersion": 4,
+  "content": [
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Cours",
+      "slug": "cours",
+      "sectionNumber": 1
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "resource",
+      "url": "https://learning.esiea.fr/pluginfile.php/52118/mod_resource/content/3/Pr07a_Espace_projectif.pdf",
+      "title": "1. Espace projectif"
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "resource",
+      "url": "https://learning.esiea.fr/pluginfile.php/52119/mod_resource/content/3/Pr07b_Rendu_graphique.pdf",
+      "title": "2. Rendu graphique"
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "resource",
+      "url": "https://learning.esiea.fr/pluginfile.php/52120/mod_resource/content/2/Pr07c_Pipeline_3D.pdf",
+      "title": "3. Pipeline 3D"
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "heading",
+      "depth": 1,
+      "text": "Exercices",
+      "slug": "exercices",
+      "sectionNumber": 2
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "resource",
+      "url": "https://learning.esiea.fr/pluginfile.php/52121/mod_resource/content/3/TD07_Espace_projectif.pdf",
+      "title": "Sujet"
+    },
+    {
+      "kind": "html",
+      "html": ""
+    },
+    {
+      "kind": "resource",
+      "url": "https://learning.esiea.fr/pluginfile.php/52122/mod_resource/content/3/TD07_Espace_projectif_Correction.pdf",
+      "title": "Correction"
+    }
+  ],
+  "tooltipDefs": {},
+  "toc": [
+    {
+      "depth": 1,
+      "text": "Cours",
+      "id": "cours",
+      "sectionNumber": 1
+    },
+    {
+      "depth": 1,
+      "text": "Exercices",
+      "id": "exercices",
+      "sectionNumber": 2
+    }
+  ],
+  "figureModules": []
+}

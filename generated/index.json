@@ -1590,6 +1590,17 @@
             "Arnaud Bannier",
             "Nicolas Bodin"
           ]
+        },
+        {
+          "sourcePath": "03_algebra/ch6_moodle.md",
+          "outputPath": "03_algebra/ch6_moodle.json",
+          "title": "Rendu 3D",
+          "navTitle": "6. Rendu 3D",
+          "navHidden": false,
+          "authors": [
+            "Arnaud Bannier",
+            "Nicolas Bodin"
+          ]
         }
       ],
       "navigation": [
@@ -1729,6 +1740,20 @@
               ]
             }
           ]
+        },
+        {
+          "kind": "chapter",
+          "chapter": {
+            "sourcePath": "03_algebra/ch6_moodle.md",
+            "outputPath": "03_algebra/ch6_moodle.json",
+            "title": "Rendu 3D",
+            "navTitle": "6. Rendu 3D",
+            "navHidden": false,
+            "authors": [
+              "Arnaud Bannier",
+              "Nicolas Bodin"
+            ]
+          }
         }
       ]
     },

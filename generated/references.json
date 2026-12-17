@@ -1197,6 +1197,10 @@
       "outputPath": "03_algebra/ch5_espaces_euclidiens_orthogonalite.json",
       "blocks": {}
     },
+    "alg3-rendu-3d-moodle": {
+      "outputPath": "03_algebra/ch6_moodle.json",
+      "blocks": {}
+    },
     "prog3-revisions": {
       "outputPath": "03_programming/ch1_revisions.json",
       "blocks": {}
